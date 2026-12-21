@@ -5,7 +5,7 @@
 
 - **바로 해 보기:** https://jobless-fish.github.io/ai-haru/
 - **소스 코드:** https://github.com/jobless-fish/ai-haru
-- **시연 영상 (이전 판):** https://www.youtube.com/watch?v=M2JXeDg9az0
+- **시연 영상:** https://www.youtube.com/watch?v=Q04LNrxl3rk
 - **출처:** [GenRank.com](https://www.genrank.com) 지역 지수 (GenRank는 매주 측정 · 이 데이터는 2026-12-20 주 측정분)
 
 GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
