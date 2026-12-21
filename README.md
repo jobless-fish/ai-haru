@@ -12,6 +12,10 @@ GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
 
 ## 한눈에 보기
 
+**왜 이름을 가리나 (만든 사람의 관점):** 서울 200개 질문을 AI 6곳에 똑같이 물었더니 41%는 1순위가 6곳 모두 달랐고, 셋 이상이 같은 곳을 꼽은 건 20%뿐이었습니다. 가장 자주 겹치는 ChatGPT·Gemini도 16%, Claude·네이버 AI 탭는 5%입니다. AI 추천은 정답이 아니라 의견이라서, 누가 말했는지 모른 채 가게만 보고 고르게 했습니다. 이 숫자는 `scripts/build_pages.py`의 `insight()`가 매주 데이터로 다시 계산해 시작 화면에 적습니다.
+
+**따로 열리는 주소:** 구 페이지 25개 [`gu/{구}/`](https://jobless-fish.github.io/ai-haru/gu/seoul-songpa/) + 질문 페이지 200개 [`gu/{구}/{업종}/`](https://jobless-fish.github.io/ai-haru/gu/seoul-songpa/places-cafes/) (AI 6곳의 순위·답변 문장·인용 출처, 페이지마다 제목·설명·공유 그림)
+
 **직접 실행하기** (빌드 없음, 저장소 폴더에서)
 
 ```bash

@@ -204,3 +204,11 @@ details.gus summary{cursor:pointer}
 }
 #s-start{gap:14px}
 .gulist .gr{background:none;color:inherit;font-weight:400;text-decoration:underline;padding:4px 2px}
+.why{background:var(--soft);border-radius:18px;padding:14px 16px;font-size:15px}
+.why h2{font:400 24px/1.2 "Do Hyeon",sans-serif;margin:0 0 6px}
+.why h3{font:400 19px/1.2 "Do Hyeon",sans-serif;margin:12px 0 4px}
+.why p{margin:6px 0}.why ul{margin:6px 0;padding-left:20px}
+.exday{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.exday b{font:400 17px/1 "Do Hyeon",sans-serif;margin-right:6px}
+.exday small{color:#4a4c55}
+.why a{color:inherit;font-weight:700}

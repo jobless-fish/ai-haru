@@ -11,6 +11,7 @@ def clean(t):
     t = re.sub(r'\[강조 표시 (?:시작|끝)\]', '', t)
     t = t.replace('**','').replace('__','')
     return t
+NOTHOOD={'본점','직영점','본사','신관','구관','1호점','2호점','분점','지점','매장'}  # 괄호 속이지만 동네가 아닌 말
 STOP=set('운동 이동 활동 감동 자동 행동 노동 연동 진동 공동 작동 변동 충동 출동 가동 구동 기동'.split())
 def hood(name, text, reg):
     gu = reg['name_ko'][:-1]
@@ -20,7 +21,7 @@ def hood(name, text, reg):
             if a in h: return a[:-1] if a.endswith('동') and len(a) > 2 else a
         return h
     m = re.search(r'\(([가-힣]{2,6})\)', name)
-    if m and m.group(1) != gu: return spec(m.group(1))
+    if m and m.group(1) != gu and m.group(1) not in NOTHOOD: return spec(m.group(1))
     parts = name.split(); br = None
     for p in parts[1:][::-1]:
         m = re.fullmatch(r'([가-힣]{2,8}?)(?:본점|직영점|점)', p)

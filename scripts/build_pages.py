@@ -87,6 +87,8 @@ def sample_day(reg):
 
 
 CSS = '''*{box-sizing:border-box;min-width:0}
+ol.rk{margin:6px 0;padding-left:22px}
+.box h3 .ai{margin-right:6px}
 body{margin:0;background:#ffd23f;color:#16171c;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 a{color:inherit}
@@ -153,7 +155,7 @@ def page(r, reg, f, all_regions):
                 f'1순위가 {len(o)}곳으로 갈렸어요.' + (f' {e(most["name"])}을(를) {len(most["ais"])}곳이 함께 꼽았어요.' if len(most['ais']) > 1 else ' 겹친 1순위가 하나도 없어요.'))
         link = (f'<a href="{gr_url(slug, leaf, pub)}" rel="noopener">GenRank.com {e(gu)} {e(LEAF.get(leaf, leaf))} 순위 ↗</a>' if leaf in pub
                 else f'<a href="{gr_url(slug)}" rel="noopener">GenRank.com {e(gu)} 페이지 ↗</a> (이 업종 순위는 아직 사이트에 공개 전)')
-        qs.append(f'<section><h3 class="q">“{e(q["q"])}” <span class="muted">{e(LEAF.get(leaf, leaf))}</span></h3>'
+        qs.append(f'<section><h3 class="q"><a href="{leaf}/">“{e(q["q"])}”</a> <span class="muted">{e(LEAF.get(leaf, leaf))}</span></h3>'
                   f'<p class="muted">{link}</p>'
                   f'<p class="muted">{note}</p><table><thead><tr><th>AI</th><th>1순위 가게</th><th>동네(짐작)</th></tr></thead><tbody>{trs}</tbody></table></section>')
     others = ''.join(f'<li><a href="../{x["s"]}/">{e(x["n"])}</a></li>' for x in all_regions if x['s'] != slug)
@@ -210,6 +212,99 @@ def page(r, reg, f, all_regions):
 '''
 
 
+def head(title, desc, url, img):
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AI가 짜준 하루">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd23f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>{CSS}</style>
+</head>
+"""
+
+
+def qpage(r, leaf, q, reg):
+    """질문 하나의 페이지: gu/<구>/<업종>/ — AI 6곳의 추천 순위·답변 문장·출처"""
+    slug, gu = r['s'], r['n']
+    pub = r.get('pub', [])
+    o = options(q)
+    url = f'{SITE}gu/{slug}/{leaf}/'
+    lname = LEAF.get(leaf, leaf)
+    most = max(o, key=lambda x: (len(x['ais']), x['any'])) if o else None
+    title = f'“{q["q"]}” AI 6곳의 1순위 비교 | AI가 짜준 하루'
+    desc = (f'ChatGPT·Claude·Gemini·구글·네이버 AI에 “{q["q"]}”라고 물었더니 1순위가 {len(o)}곳으로 갈렸어요. '
+            + (f'가장 많이 꼽힌 곳은 {most["name"]}({len(most["ais"])}곳). ' if most else '') + f'{q["w"]} 주 GenRank.com 측정.')
+    cards = []
+    for k in AI:
+        a = top(q, k)
+        if not a:
+            cards.append(f'<div class="box"><h3>{badge(k)}</h3><p class="muted">이번 주에는 가게를 꼽지 않았어요.</p></div>'); continue
+        c = (a.get('c') or [None])[0]
+        rank = ''.join(f'<li>{e(x)}</li>' for x in a['e'])
+        cards.append(f'<div class="box"><h3>{badge(k)} 1순위 {e(a["e"][0])}{" · " + e(a["h"]) + " 근처" if a.get("h") else ""}</h3>'
+                     f'<ol class="rk">{rank}</ol>' + (f'<p>“{e(a["q"])}”</p>' if a.get('q') else '') +
+                     (f'<p class="muted">인용 출처: <a href="{e(c["u"])}" rel="noopener">{e(c["d"])}</a></p>' if c else '') + '</div>')
+    verdict = ('AI가 하나도 가게를 꼽지 않았어요.' if not o else
+               f'1순위가 {len(o)}곳으로 갈렸어요. ' + (f'{e(most["name"])}을(를) {len(most["ais"])}곳({e(" · ".join(AI[k] for k in most["ais"]))})이 함께 꼽았어요.' if len(most['ais']) > 1 else '겹친 1순위가 하나도 없어요.'))
+    gr = (f'<a href="{gr_url(slug, leaf, pub)}" rel="noopener">GenRank.com {e(gu)} {e(lname)} 순위 ↗</a>' if leaf in pub
+          else f'<a href="{gr_url(slug)}" rel="noopener">GenRank.com {e(gu)} 페이지 ↗</a> (이 업종 순위는 아직 사이트에 공개 전)')
+    others = ''.join(f'<li><a href="../{l}/">{e(LEAF.get(l, l))}</a></li>' for l in reg if l != leaf)
+    return head(title, desc, url, f'{SITE}og/{slug}.png') + f"""<body>
+<main>
+<a class="home" href="../">← 서울 {e(gu)} 비교</a>
+<h1>“{e(q["q"])}”</h1>
+<p class="lead">AI 6곳에 같은 질문을 했을 때 각자 꼽은 가게 순위와 답변 문장, 인용 출처예요. {verdict}</p>
+<a class="cta" href="../../../?gu={slug}">{e(gu)}에서 블라인드 결정 게임 하기</a>
+<p>{gr} · {e(q["w"])} 주 측정</p>
+{''.join(cards)}
+<h2>{e(gu)}의 다른 질문</h2>
+<ul class="gus">{others}</ul>
+<footer><p>출처: <a href="{gr_url(slug, leaf, pub)}" rel="noopener">GenRank.com</a> 지역 지수. GenRank.com은 같은 질문을 매주 AI들에게 다시 묻습니다(<a href="{METHOD}" rel="noopener">측정 방법</a>). 동네 이름은 답변에서 짐작한 것이라 틀릴 수 있습니다.</p></footer>
+</main>
+</body>
+</html>
+"""
+
+
+def insight(D):
+    """서울 전체 질문에서 AI 1순위가 얼마나 겹치나: 시작 화면의 '왜 이름을 가리나' 근거"""
+    import itertools
+    from collections import Counter
+    tot = diff = maj = 0; solo = {k: [0, 0] for k in AI}; pair = {}
+    for reg in D['data'].values():
+        for q in reg.values():
+            t = {k: norm(top(q, k)['e'][0]) for k in AI if top(q, k)}
+            if len(t) < 2: continue
+            tot += 1; c = Counter(t.values())
+            diff += len(c) == len(t); maj += c.most_common(1)[0][1] >= 3
+            for k, v in t.items():
+                others = {norm(x) for kk in AI if kk != k and top(q, kk) for x in top(q, kk)['e']}
+                solo[k][1] += 1; solo[k][0] += v not in others
+            for a, b in itertools.combinations(t, 2):
+                pr = pair.setdefault((a, b), [0, 0]); pr[1] += 1; pr[0] += t[a] == t[b]
+    pc = lambda x, y: round(100 * x / y) if y else 0
+    hi = max(pair.items(), key=lambda z: z[1][0] / z[1][1]); lo = min(pair.items(), key=lambda z: z[1][0] / z[1][1])
+    sk = max(solo, key=lambda k: solo[k][0] / solo[k][1])
+    return {'tot': tot, 'diff': pc(diff, tot), 'maj': pc(maj, tot),
+            'hi': (AI[hi[0][0]], AI[hi[0][1]], pc(*hi[1])), 'lo': (AI[lo[0][0]], AI[lo[0][1]], pc(*lo[1])),
+            'solo': (AI[sk], pc(*solo[sk]))}
+
+
 def main():
     D = json.load(open(os.path.join(ROOT, 'haru.json'), encoding='utf-8'))
     regs = [r for r in D['regions'] if D['data'].get(r['s'])]
@@ -218,6 +313,9 @@ def main():
     for r in regs:
         d = os.path.join(ROOT, 'gu', r['s']); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(r, D['data'][r['s']], F[r['s']], regs))
+        for leaf, q in D['data'][r['s']].items():
+            os.makedirs(os.path.join(d, leaf), exist_ok=True)
+            open(os.path.join(d, leaf, 'index.html'), 'w', encoding='utf-8').write(qpage(r, leaf, q, D['data'][r['s']]))
         day = sample_day(D['data'][r['s']])
         meta[r['s']] = {'n': r['n'], 'f': F[r['s']], 't': tier(F[r['s']]),
                         'day': [{'t': x['t'], 'name': x['pick']['name'] if x['pick'] else '자유시간'} for x in day]}
@@ -228,11 +326,30 @@ def main():
                     for r in sorted(regs, key=lambda r: -F[r['s']]))
     s = re.sub(r'<!-- gu-links -->.*?<!-- /gu-links -->', f'<!-- gu-links --><ul class="gulist">{links}</ul><!-- /gu-links -->', s, flags=re.S)
     w = next(iter(next(iter(D['data'].values())).values()))['w']  # 측정 주를 첫 HTML에 바로 적기
+    I = insight(D)
+    ex = next(r for r in regs if r['s'] == 'seoul-songpa')
+    day = sample_day(D['data'][ex['s']]); hoods = []
+    for x in day:
+        h = x['pick']['h'] if x['pick'] else None
+        if h and (not hoods or hoods[-1] != h): hoods.append(h)
+    rows = ''.join(f'<li><b>{x["t"]}</b> {e(x["pick"]["name"]) if x["pick"] else "자유시간"}'
+                   f'{" <small>" + e(" · ".join(AI[k] for k in x["pick"]["ais"])) + " 1순위</small>" if x["pick"] else ""}</li>' for x in day)
+    why = (f'<section class="why" aria-labelledby="why-h"><h2 id="why-h">왜 AI 이름을 가리고 고르나요</h2>'
+           f'<p>서울 {I["tot"]}개 질문을 AI 6곳에 똑같이 물었더니, <b>{I["diff"]}%는 1순위가 6곳 모두 달랐고</b> 셋 이상이 같은 곳을 꼽은 건 {I["maj"]}%뿐이었어요. '
+           f'AI 추천은 정답이 아니라 <b>의견</b>이에요. 그래서 누가 말했는지 모른 채 가게만 보고 고르고, 고른 뒤에 누구 의견이었는지 확인해요.</p>'
+           f'<ul><li>1순위가 가장 자주 겹치는 짝: {e(I["hi"][0])}·{e(I["hi"][1])} ({I["hi"][2]}%)</li>'
+           f'<li>가장 안 겹치는 짝: {e(I["lo"][0])}·{e(I["lo"][1])} ({I["lo"][2]}%)</li>'
+           f'<li>혼자 우기기 1등: {e(I["solo"][0])}, 1순위의 {I["solo"][1]}%를 다른 AI는 순위에도 안 올렸어요</li></ul>'
+           f'<h3>이렇게 끝나요: 송파구 다수결 하루 (예시)</h3><ol class="exday">{rows}</ol>'
+           f'<p>동선 {e(" → ".join(hoods)) if hoods else "동네 미상"} · 다 고르면 “블라인드로 골랐더니 당신은 ○○파” 회의록이 나와요. '
+           f'<a href="gu/seoul-songpa/">송파구 전체 비교</a></p></section>')
+    s = re.sub(r'<!-- why -->.*?<!-- /why -->', f'<!-- why -->{why}<!-- /why -->', s, flags=re.S)
+    json.dump(I, open(os.path.join(ROOT, 'og', 'insight.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     s = re.sub(r'<span id="wk">[^<]*</span>', f'<span id="wk">GenRank는 매주 측정 · 이 데이터는 {w} 주 측정분</span>', s)
     open(p, 'w', encoding='utf-8').write(s)
     # sitemap
     today = datetime.date.today().isoformat()
-    urls = [SITE] + [f'{SITE}gu/{r["s"]}/' for r in regs]
+    urls = [SITE] + [f'{SITE}gu/{r["s"]}/' for r in regs] + [f'{SITE}gu/{r["s"]}/{l}/' for r in regs for l in D['data'][r['s']]]
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         ''.join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>\n' for u in urls) + '</urlset>\n')
