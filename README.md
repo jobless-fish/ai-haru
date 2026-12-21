@@ -5,6 +5,7 @@
 
 - **바로 해 보기:** https://jobless-fish.github.io/ai-haru/
 - **소스 코드:** https://github.com/jobless-fish/ai-haru
+- **시연 영상:** https://www.youtube.com/watch?v=M2JXeDg9az0
 - **출처:** [GenRank.com](https://www.genrank.com) 지역 지수 (2026-12-20 주 측정)
 
 GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
@@ -98,6 +99,7 @@ python3 scripts/build_data.py
 |---|---|
 | **Claude Code** (Anthropic) | 기획 정리, 앱 코드 전체(HTML·CSS·JS, three.js 장면), 데이터 수집·가공 스크립트, 반응 문구 초안, 진행자 캐릭터 '삑이' SVG 그림, 화면 자동 테스트, 이 README |
 | **Figma AI** (벡터 생성) | 시간대 아이콘 5종(커피, 점심, 오후 일정, 운동, 밤) — 원본은 `design/icons/` |
+| **Supertonic** (Supertone, 공개 음성 모델) | 시연 영상의 안내 음성 |
 
 제작자는 아이디어 선택, 방향 결정, 화면과 문구 검토·수정 요청을 맡았습니다.
 화면에 보이는 가게, 순위, 인용문은 AI가 지어낸 것이 아니라 GenRank가 기록한 실제 AI 답변입니다.
