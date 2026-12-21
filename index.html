@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" id="tc" content="#ffd23f">
-<meta name="description" content="AI 여섯 곳이 서로 상의 없이 짜 주는 서울 하루. GenRank.com에 기록된 실제 AI 추천 답변으로 만든 단계별 놀이.">
+<meta name="description" content="주말 아침 &quot;어디 갈래?&quot;를 끝내는 AI 블라인드 결정 게임. GenRank.com에 기록된 AI 6곳의 실제 1순위 추천을 이름 가리고 골라 하루 회의록을 만듭니다.">
 <title>AI가 짜준 하루</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -88,14 +88,22 @@ details.pick[open] summary::after{content:"−"}
 .tile b{font:400 19px/1 "Do Hyeon",sans-serif}
 .tile span{font:400 24px/1 "Do Hyeon",sans-serif;color:var(--acc)}
 .tile[aria-pressed=true]{outline:3px solid var(--ink)}
-.draft{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.draft li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--soft);border-radius:18px;padding:12px 14px}
-.draft .t{font:400 19px/1 "Do Hyeon",sans-serif;display:grid;justify-items:center;gap:3px}
-.draft .t .sic{width:44px;height:44px}
-.draft .n{font-weight:700}
-.card{min-width:112px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:#fff;font:400 22px/1 "Do Hyeon",sans-serif}
-.card.open{background:transparent}
-.rest{text-align:center;font-weight:700;min-height:1.6em;margin:0}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.opt{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:start;border:3px solid var(--ink);border-radius:18px;background:#fff;color:#16171c;padding:12px 14px;cursor:pointer;font:inherit;box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s,opacity .2s}
+.opt:disabled{cursor:default}
+@media(hover:hover){.opt:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}}
+.opt .k{grid-row:span 2;width:46px;height:46px;border-radius:14px;background:var(--ink);color:#ffd23f;display:grid;place-items:center;font:400 26px/1 "Do Hyeon",sans-serif}
+.opt strong{font:400 25px/1.1 "Do Hyeon",sans-serif;overflow-wrap:anywhere}
+.opt small{font-size:14px;color:#4a4c55;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.opt .v{font-weight:700;color:#16171c}
+.opt .tg{font-weight:700;color:#b33a1f}
+.opt .by{grid-column:2;display:flex;flex-wrap:wrap;gap:4px}
+.opt.chosen{outline:4px solid #ffd23f;outline-offset:2px}
+.opts.done .opt:not(.chosen){opacity:.62;box-shadow:0 2px 0 var(--ink)}
+.style{margin:6px 0 0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.7);font:400 19px/1.2 "Do Hyeon",sans-serif}
+.state{background:var(--soft);border-radius:18px;padding:14px 16px;display:grid;gap:10px;text-align:center}
+.state p{margin:0;font-weight:700}
+.state[hidden]{display:none}
 .when{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .when .sic{width:clamp(72px,20vw,104px);height:clamp(72px,20vw,104px)}
 .when b{font:400 clamp(60px,16vw,96px)/.9 "Do Hyeon",sans-serif}
@@ -198,7 +206,8 @@ details.oth summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;
     <div class="ribbon" aria-hidden="true"><div class="track"><div class="grp"><svg class="sic" aria-hidden="true"><use href="#ic-0"/></svg><span>10:00 모닝 커피</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-1"/></svg><span>12:30 점심</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-2"/></svg><span>15:00 오후 일정</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-3"/></svg><span>18:00 운동</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-4"/></svg><span>20:30 하루 마무리</span><i>✦</i></div><div class="grp"><svg class="sic" aria-hidden="true"><use href="#ic-0"/></svg><span>10:00 모닝 커피</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-1"/></svg><span>12:30 점심</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-2"/></svg><span>15:00 오후 일정</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-3"/></svg><span>18:00 운동</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-4"/></svg><span>20:30 하루 마무리</span><i>✦</i></div></div></div>
     <div class="host" id="h-start"></div>
     <div class="btns"><button class="btn hot" id="b-start" type="button"><svg class="i" aria-hidden="true"><use href="#u-play"/></svg><span>회의 시작하기</span></button></div>
-    <p class="small"><a href="https://www.genrank.com" rel="noopener">GenRank.com</a>이 실제로 기록한 AI 6곳의 답변 · <span id="wk"></span></p>
+    <div class="state" id="load-state" hidden aria-live="polite"><p id="load-msg"></p><button class="btn lite" id="b-retry" type="button" hidden><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>다시 시도</span></button></div>
+    <p class="small"><a href="https://www.genrank.com" rel="noopener">GenRank.com</a>이 실제로 기록한 AI 6곳의 답변 · <span id="wk">GenRank는 매주 측정해요</span></p>
   </section>
 
   <section class="scene" id="s-region" hidden>
@@ -220,26 +229,15 @@ details.oth summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;
     </details>
   </section>
 
-  <section class="scene" id="s-draft" hidden>
-    <h2 tabindex="-1">시간대별 담당 AI 정하기</h2>
-    <div class="host" id="h-draft" aria-live="polite"></div>
-    <ol class="draft" id="draft"></ol>
-    <p class="rest" id="rest" aria-live="polite"></p>
-    <div class="btns">
-      <button class="btn hot" id="b-draw" type="button"><svg class="i" aria-hidden="true"><use href="#u-cards"/></svg><span>담당 AI 뽑기</span></button>
-      <button class="btn lite" id="b-redraw" type="button" hidden><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>담당 다시 뽑기</span></button>
-    </div>
-  </section>
-
   <section class="scene" id="s-day" hidden>
     <div class="tl" id="tl" aria-hidden="true"></div>
     <div class="when"><svg class="sic" id="d-ic" aria-hidden="true"><use href="#ic-0"/></svg><b id="d-time"></b><span id="d-slot"></span></div>
     <div class="who" id="d-who"></div>
-    <p class="place" id="d-place" aria-live="polite"></p>
-    <div id="d-more"></div>
+    <ol class="opts" id="d-opts"></ol>
+    <div id="d-more" aria-live="polite"></div>
     <div class="btns">
       <button class="btn hot" id="b-next" type="button"><svg class="i" aria-hidden="true"><use href="#u-next"/></svg><span>다음 시간으로</span></button>
-      <button class="btn lite" id="b-swap" type="button"><svg class="i" aria-hidden="true"><use href="#u-swap"/></svg><span></span></button>
+      <button class="btn lite" id="b-luck" type="button"><svg class="i" aria-hidden="true"><use href="#u-cards"/></svg><span>못 고르겠어요, 삑이가 골라 줘</span></button>
     </div>
   </section>
 
@@ -264,11 +262,12 @@ details.oth summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;
     </div>
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="row2">
-      <button class="btn hot" id="b-again" type="button"><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>담당 바꿔 다시</span></button>
+      <button class="btn hot" id="b-again" type="button"><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>다시 고르기</span></button>
       <button class="btn lite" id="b-other" type="button"><svg class="i" aria-hidden="true"><use href="#u-pin"/></svg><span>다른 동네로</span></button>
     </div>
     <details class="small"><summary>이 데이터는 어디서 왔나요</summary>
-      <p>각 칸은 해당 구의 질문(예: “마포 카페 추천해 줘”)에 그 AI가 실제로 답한 추천 목록의 1순위이며, 인용문과 출처도 그 답변에서 가져왔습니다. 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> 지역 지수.</p>
+      <p>후보 카드는 해당 구의 질문(예: “마포 카페 추천해 줘”)에 AI 6곳이 실제로 답한 추천 목록의 1순위를 모은 것입니다. 같은 가게를 꼽은 AI는 한 카드로 묶었고, 인용문과 출처도 그 답변에서 가져왔습니다. 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> 지역 지수.</p>
+      <p id="cyc">측정 주기: GenRank는 매주 같은 질문을 AI들에게 다시 묻습니다.</p>
       <p>AI 싸움 지수는 그 구의 질문마다 AI를 둘씩 짝지었을 때 1순위 가게가 서로 다른 짝의 비율(0~100)입니다. 점심(맛집) 항목은 GenRank.com 공식 사이트에는 아직 공개되지 않은 측정값입니다. 웃음 문구는 같은 데이터에서 규칙으로 만든 것이며 가게에 대한 평가가 아닙니다.</p>
     </details>
   </section>
@@ -298,8 +297,9 @@ const SLOTS = [
   {t:'18:00', n:'운동', l:['services-fitness-yoga','services-fitness-gyms'], bg:'#e0607a', night:true},
   {t:'20:30', n:'하루 마무리', l:['places-study-cafes','services-beauty-spa'], bg:'#27306a', night:true}
 ];
-const SCENES = ['start','region','draft','day','route','card'];
-const BG = {start:'#ffd23f', region:'#ffe98a', draft:'#ffb347', route:'#d9556c', card:'#1d2350'};
+const SCENES = ['start','region','day','route','card'];
+const BG = {start:'#ffd23f', region:'#ffe98a', route:'#d9556c', card:'#1d2350'};
+const KEYS = 'ABCDEF';
 const SOLO = [
   n => `AI 6곳 중 ${n}만 꼽은 곳. 나머지 다섯은 이름도 안 꺼냈어요. 혼자 우기는 중!`,
   n => `이번엔 ${n} 혼자 우깁니다. 오늘 벌써 두 번째 우기기예요.`,
@@ -346,7 +346,7 @@ const MIC = (() => {
 let JM = 'talk';
 const say = (m, html) => `${MIC(m)}<p class="say"><span class="nm">진행자 삑이</span>${html}</p>`;
 const host = (id, m, html) => { $(id).innerHTML = say(m, html); };
-host('h-start', 'talk', 'AI 여섯 명이 당신의 서울 하루를 짜 준대요. 문제는… 얘네가 서로 상의를 <b>절대</b> 안 한다는 거예요.');
+host('h-start', 'talk', '주말 아침 단톡방, “오늘 어디 갈래?”만 30분째죠? AI 하나 말만 믿지 말고, <b>AI 6곳의 1순위를 이름 가리고</b> 골라 봐요. 다 고르면 단톡방에 올릴 회의록이 나와요.');
 const badge = k => `<span class="ai" style="--c:${COL[k]}">${esc(AI[k])}</span>`;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -382,8 +382,8 @@ function confetti() {
 }
 let booted = false;
 let D = null, FIGHT = {}, ORDER = [], busy = false, REEL = null;
-let st = Object.assign({ scene: 'start', r: null, plan: null, drawn: false, i: 0 }, window.claude?.hot?.data ?? {});
-const save = () => window.claude?.hot?.snapshot?.(() => ({ scene: st.scene, r: st.r, plan: st.plan, drawn: st.drawn, i: st.i }));
+let st = Object.assign({ scene: 'start', r: null, plan: null, i: 0 }, window.claude?.hot?.data ?? {});
+const save = () => window.claude?.hot?.snapshot?.(() => ({ scene: st.scene, r: st.r, plan: st.plan, i: st.i }));
 
 function top(q, ai) { const a = q?.a?.[ai]; return a && a.s === 'ok' && a.e.length ? a : null; }
 function guName(s) { return D.regions.find(x => x.s === s)?.n || ''; }
@@ -396,13 +396,24 @@ function fight(slug) {
   return tot ? Math.round(100 * (1 - agree / tot)) : 0;
 }
 function newPlan(slug) {
-  const reg = D.data[slug] || {}, ais = shuffle(Object.keys(AI));
-  return { rest: ais[5], s: SLOTS.map((s, i) => { const have = s.l.filter(l => reg[l]); return { leaf: have.length ? pick(have) : null, ai: ais[i] }; }) };
+  const reg = D.data[slug] || {};
+  return { ch: SLOTS.map(() => null), s: SLOTS.map(s => { const have = s.l.filter(l => reg[l]); return { leaf: have.length ? pick(have) : null, ord: shuffle(Object.keys(AI)) }; }) };
 }
-function slotInfo(i) {
-  const s = st.plan.s[i], q = s.leaf ? D.data[st.r][s.leaf] : null;
-  return { s, q, a: q && top(q, s.ai) };
+/* 한 시간대의 후보: AI마다 1순위를 모아 같은 가게는 한 장으로 */
+function opts(i) {
+  const s = st.plan.s[i], q = s.leaf ? D.data[st.r]?.[s.leaf] : null;
+  if (!q) return { q: null, o: [] };
+  const o = [];
+  for (const k of s.ord || Object.keys(AI)) {
+    const a = top(q, k); if (!a) continue;
+    const f = o.find(x => norm(x.name) === norm(a.e[0]));
+    if (f) { f.ais.push(k); f.h = f.h || a.h; } else o.push({ name: a.e[0], ais: [k], a, h: a.h });
+  }
+  for (const x of o) x.any = Object.keys(AI).filter(k => { const b = top(q, k); return b && b.e.some(e => norm(e) === norm(x.name)); }).length;
+  return { q, o };
 }
+function chosen(i) { const c = st.plan.ch[i]; return c == null || c < 0 ? null : opts(i).o[c] || null; }
+const hoodBefore = i => { for (let j = i - 1; j >= 0; j--) { const c = chosen(j); if (c?.h) return c.h; } return null; };
 
 function go(scene) {
   st.scene = scene;
@@ -415,7 +426,7 @@ function go(scene) {
   document.body.style.setProperty('--bg', day ? day.bg : BG[scene]);
   $('tc').content = day ? day.bg : BG[scene];
   document.body.classList.toggle('night', day ? !!day.night : scene === 'card');
-  ({ region: showRegion, draft: showDraft, day: showDay, route: showRoute, card: showCard })[scene]?.();
+  ({ region: showRegion, day: showDay, route: showRoute, card: showCard })[scene]?.();
   scrollTo(0, 0); save();
   if (booted) el.querySelector('h1,h2')?.focus({ preventScroll: true });
   booted = true;
@@ -539,7 +550,7 @@ function showRegion() {
 }
 function markTiles() { for (const t of document.querySelectorAll('.tile')) t.setAttribute('aria-pressed', t.dataset.s === st.r ? 'true' : 'false'); }
 function chooseRegion(slug, fromSpin) {
-  st.r = slug; st.drawn = false; st.plan = null;
+  st.r = slug; st.plan = null;
   if (!fromSpin) REEL?.set(slug);
   setWin(slug, true); $('b-region-ok').hidden = false; lab('b-spin', '다시 돌리기'); markTiles(); save();
 }
@@ -554,107 +565,88 @@ async function spin() {
   $('b-spin').disabled = false; busy = false;
 }
 
-/* draft */
-function showDraft() {
-  if (!st.plan) st.plan = newPlan(st.r);
-  drawDraft(st.drawn);
-}
-function draftHost(open) {
-  if (open) host('h-draft', 'clap', `담당 확정! 오늘 ${badge(st.plan.rest)}${jong(AI[st.plan.rest]) ? '은' : '는'} 휴무라 회의에서 빠집니다.`);
-  else host('h-draft', 'talk', `회의실은 서울 ${esc(guName(st.r))}. 시간대마다 담당 AI를 한 명씩 정할게요. 한 명은 쉬어요.`);
-}
-function drawDraft(open) {
-  $('draft').innerHTML = SLOTS.map((S, i) => {
-    const s = st.plan.s[i];
-    return `<li><span class="t">${sic(i)}${S.t}</span><span class="n">${esc(S.n)}${s.leaf ? ' · ' + esc(LEAF[s.leaf]) : ''}</span><span class="card${open ? ' open' : ''}" id="c${i}">${open ? badge(s.ai) : '?'}</span></li>`;
-  }).join('');
-  $('rest').innerHTML = open ? `오늘 휴무: ${badge(st.plan.rest)}` : '';
-  draftHost(open);
-  lab('b-draw', open ? '하루 시작하기' : '담당 AI 뽑기', open ? 'play' : 'cards');
-  $('b-redraw').hidden = !open;
-}
-async function draw() {
-  if (busy) return;
-  if (st.drawn) { st.i = 0; go('day'); return; }
-  busy = true; $('b-draw').disabled = true;
-  for (let i = 0; i < SLOTS.length; i++) {
-    const c = $('c' + i), names = Object.keys(AI);
-    for (let k = 0; k < (still ? 0 : 6); k++) { c.innerHTML = badge(pick(names)); c.classList.add('open'); tick(); await wait(55); }
-    c.classList.add('open'); c.innerHTML = badge(st.plan.s[i].ai); c.classList.add('pop'); pop();
-    await wait(160);
-  }
-  $('rest').innerHTML = `오늘 휴무: ${badge(st.plan.rest)}`; draftHost(true);
-  st.drawn = true; save();
-  lab('b-draw', '하루 시작하기', 'play'); $('b-draw').disabled = false; $('b-redraw').hidden = false; busy = false;
-}
-
-/* day */
-function soloOf(i) {
-  const { q, a } = slotInfo(i); if (!q || !a) return false;
-  const place = a.e[0];
-  for (let j = 0; j < i; j++) { const o = slotInfo(j).a; if (o && norm(o.e[0]) === norm(place)) return false; }
-  return Object.keys(AI).filter(k => { const b = top(q, k); return b && b.e.some(e => norm(e) === norm(place)); }).length === 1;
-}
-const soloCount = (n = SLOTS.length) => { let c = 0; for (let j = 0; j < n; j++) if (soloOf(j)) c++; return c; };
-function joke(i) {
-  const { s, q, a } = slotInfo(i), name = AI[s.ai], place = a.e[0];
-  for (let j = 0; j < i; j++) { const o = slotInfo(j).a; if (o && norm(o.e[0]) === norm(place)) { JM = 'sweat'; return `${SLOTS[j].t}에 갔던 곳에 또 가요. AI끼리 상의를 안 해서 하루에 두 번 갑니다.`; } }
-  const same = Object.keys(AI).filter(k => { const b = top(q, k); return b && norm(b.e[0]) === norm(place); }).length;
-  const any = Object.keys(AI).filter(k => { const b = top(q, k); return b && b.e.some(e => norm(e) === norm(place)); }).length;
+/* day: 블라인드 결정 */
+function react(i) {
+  const c = chosen(i), { o } = opts(i), names = c.ais.map(k => AI[k]).join('·'), v = c.ais.length;
+  for (let j = 0; j < i; j++) { const p = chosen(j); if (p && norm(p.name) === norm(c.name)) { JM = 'sweat'; return `${SLOTS[j].t}에 간 곳에 또 가요! AI끼리 상의를 안 해서 하루에 두 번 갑니다.`; } }
+  if (o.length === 1) { JM = 'clap'; return `후보가 하나뿐, 만장일치예요! 오늘 처음으로 AI들이 말이 통했어요.`; }
+  if (v >= 3) { JM = 'clap'; return `정답은 ${names}! AI ${v}곳이 1순위로 꼽은 곳, 다수결 통과예요.`; }
+  if (c.any === 1) { JM = 'howl'; const k = soloPicks(i + 1); return k > 1 ? `또 ${names} 혼자 우기던 곳! 우기기 편들기 ${k}번째, 당신 AI 취향이 독특해요.` : `이건 ${names} 혼자 우기던 곳! 나머지 AI는 이름도 안 꺼냈어요. 우기는 AI 편을 들었네요.`; }
+  const hb = hoodBefore(i);
+  if (hb && c.h && hb === c.h) { JM = 'clap'; return `${names}의 추천이에요. 아까 그 ${c.h} 그대로라 걸을 일이 없어요. 동선 지킴이!`; }
   JM = 'talk';
-  if (any === 1) { JM = 'howl'; const k = soloCount(i) + 1; return SOLO[Math.min(k, SOLO.length) - 1](name, k); }
-  if (same >= 3) { JM = 'clap'; return `AI 6곳 중 ${same}곳이 1순위로 꼽았어요. 드디어 의견 일치! 삑이 감동.`; }
-  if (s.leaf === 'places-study-cafes') { JM = 'sweat'; return '하루 마무리가 스터디카페라니. AI는 쉬는 법을 몰라요.'; }
-  const k = any - 1;
-  return k === 1 ? '다른 AI 딱 한 곳이 "나도 들어 봤어" 정도. 아슬아슬하게 통과!'
-    : k === 2 ? '다른 AI 2곳도 목록에 올렸어요. 이 정도면 회의 통과!'
-    : `다른 AI ${k}곳도 목록에 올린 곳. 1순위는 아니어도 다들 아는 집이에요.`;
+  const k = c.any - v;
+  return `${names}의 1순위였어요.` + (k > 0 ? ` 다른 AI ${k}곳도 목록에는 올렸으니 꽤 아는 집!` : ' 다른 AI 목록엔 없지만 1순위는 1순위!');
 }
-async function showDay() {
-  const i = st.i, S = SLOTS[i], { s, q, a } = slotInfo(i);
+const soloPicks = (n = SLOTS.length) => { let c = 0; for (let j = 0; j < n; j++) { const x = chosen(j); if (x && x.any === 1 && opts(j).o.length > 1) c++; } return c; };
+function optHTML(x, k, i, open) {
+  const hb = hoodBefore(i), prev = [];
+  for (let j = 0; j < i; j++) { const p = chosen(j); if (p && norm(p.name) === norm(x.name)) prev.push(SLOTS[j].t); }
+  const tags = [x.h ? esc(x.h) + ' 근처' : '', hb && x.h === hb ? '<span class="tg">같은 동네</span>' : '', prev.length ? `<span class="tg">${prev[0]}에 간 곳</span>` : ''].filter(Boolean).join(' · ');
+  return `<li><button class="opt${open && st.plan.ch[i] === k ? ' chosen' : ''}" type="button" data-k="${k}"${open ? ' disabled' : ''} aria-label="후보 ${KEYS[k]}: ${esc(x.name)}">
+    <span class="k">${KEYS[k]}</span><strong>${esc(x.name)}</strong>
+    <small><span class="v">1순위 표 ${x.ais.length}</span>${tags ? '<span>' + tags + '</span>' : ''}</small>
+    ${open ? `<span class="by">${x.ais.map(badge).join('')}</span>` : ''}</button></li>`;
+}
+function showDay() {
+  const i = st.i, S = SLOTS[i], s = st.plan.s[i], { q, o } = opts(i), done = st.plan.ch[i] != null;
   $('tl').innerHTML = SLOTS.map((x, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}">${sic(j)}${x.t}</span>`).join('');
   $('d-time').textContent = S.t;
   { const d = $('d-ic'); d.querySelector('use').setAttribute('href', '#ic-' + i); d.classList.remove('pop'); void d.getBoundingClientRect(); d.classList.add('pop'); }
   $('d-slot').textContent = S.n + (s.leaf ? ' · ' + LEAF[s.leaf] : '');
-  $('d-who').innerHTML = `담당 ${badge(s.ai)}${q ? `<span>“${esc(q.q)}” 물었더니 1순위는…</span>` : ''}`;
   lab('b-next', i < SLOTS.length - 1 ? `다음: ${SLOTS[i + 1].t} ${SLOTS[i + 1].n}` : '오늘의 동선 보기', i < SLOTS.length - 1 ? 'next' : 'pin');
-  lab('b-swap', `쉬는 ${AI[st.plan.rest]} 깨워서 물어보기`);
   $('d-more').innerHTML = '';
-  const pl = $('d-place');
-  if (!q || !a) {
-    pl.className = 'place'; pl.textContent = '자유시간';
-    $('d-more').innerHTML = `<div class="host pop">${say('sleep', q ? esc(AI[s.ai]) + '에게 물었더니 가게를 하나도 안 꼽았어요. 이 시간은 자유시간! 쿨쿨.' : '이 동네는 이 시간대 기록이 없어요. 다 같이 쉬어 갑시다. 쿨쿨.')}</div>`;
-    return;
+  if (!o.length) {
+    st.plan.ch[i] = -1; save();
+    $('d-who').innerHTML = q ? `<span>“${esc(q.q)}”</span>` : '';
+    $('d-opts').innerHTML = ''; $('d-opts').className = 'opts';
+    $('d-more').innerHTML = `<div class="host pop">${say('sleep', q ? 'AI 여섯 곳 모두 가게를 하나도 안 꼽았어요. 이 시간은 자유시간! 쿨쿨.' : '이 동네는 이 시간대 기록이 없어요. 자유시간으로 쉬어 갑시다. 쿨쿨.')}</div>`;
+    $('b-next').disabled = false; $('b-luck').hidden = true; return;
   }
-  busy = true; $('b-next').disabled = $('b-swap').disabled = true;
-  pl.className = 'place wait';
-  const pool = [...new Set(Object.values(q.a).flatMap(x => x.s === 'ok' ? x.e.slice(0, 3) : []))];
-  if (still || pool.length < 2) { pl.textContent = '두구두구…'; await wait(800); }
-  else for (let k = 0; k < 14; k++) { pl.textContent = pick(pool); tick(); await new Promise(r => setTimeout(r, 45 + 140 * (k / 14) ** 2)); }
-  if (st.scene !== 'day' || st.i !== i) { busy = false; $('b-next').disabled = $('b-swap').disabled = false; return; }
-  pl.className = 'place pop'; pl.textContent = a.e[0]; ding();
-  const c = a.c[0], nv = `https://map.naver.com/p/search/${encodeURIComponent(a.e[0])}`;
-  const oth = Object.keys(AI).filter(k => k !== s.ai).map(k => { const b = top(q, k), same = b && norm(b.e[0]) === norm(a.e[0]);
-    return `<li>${badge(k)}<span class="${same ? 'same' : ''}">${b ? esc(b.e[0]) + (same ? ' (같은 곳!)' : '') : '대답 없음'}</span></li>`; }).join('');
-  const jk = joke(i);
-  $('d-more').innerHTML = `<div class="bubble pop">
+  $('d-who').innerHTML = `<span>“${esc(q.q)}” 물었더니 AI 6곳의 1순위가 <b>${o.length}곳</b>으로 갈렸어요. 누가 꼽았는지는 고른 뒤 공개!</span>`;
+  $('d-opts').className = 'opts' + (done ? ' done' : '');
+  $('d-opts').innerHTML = o.map((x, k) => optHTML(x, k, i, done)).join('');
+  $('b-luck').hidden = done; $('b-next').disabled = !done;
+  if (done) reveal(i, false);
+}
+function reveal(i, fresh) {
+  const c = chosen(i), a = c.a, cit = a.c?.[0], nv = `https://map.naver.com/p/search/${encodeURIComponent(c.name)}`;
+  const jk = react(i);
+  $('d-more').innerHTML = `<div class="bubble${fresh ? ' pop' : ''}">
     <div class="host">${say(JM, `<span class="joke">${esc(jk)}</span>`)}</div>
     ${a.q ? `<q>${esc(a.q)}</q>` : ''}
-    <div class="meta">${a.h ? esc(a.h) + ' 근처 · ' : ''}<a href="${esc(nv)}" rel="noopener">네이버 지도</a>${c ? ` · 인용 출처 <a href="${esc(c.u)}" rel="noopener">${esc(c.d)}</a>` : ''}</div>
-    <details class="oth"><summary>나머지 AI들은 어디를 우겼을까?</summary><ul class="others">${oth}</ul></details>
+    <div class="meta">${badge(c.ais[0])} 답변에서 · <a href="${esc(nv)}" rel="noopener">네이버 지도</a>${cit ? ` · 인용 출처 <a href="${esc(cit.u)}" rel="noopener">${esc(cit.d)}</a>` : ''}</div>
   </div>`;
-  if (JM === 'clap') confetti();
-  $('b-next').disabled = $('b-swap').disabled = false; busy = false;
+  if (fresh && JM === 'clap') confetti();
 }
-function swap() {
-  if (busy) return;
-  const s = st.plan.s[st.i], was = s.ai; s.ai = st.plan.rest; st.plan.rest = was;
-  save(); go('day');
+async function choose(k) {
+  const i = st.i;
+  if (busy || st.plan.ch[i] != null) return;
+  busy = true; st.plan.ch[i] = k; save();
+  const b = $('d-opts').querySelectorAll('.opt');
+  b.forEach(x => x.disabled = true); b[k]?.classList.add('chosen'); pop();
+  await wait(350);
+  if (st.scene !== 'day' || st.i !== i) { busy = false; return; }
+  $('d-opts').className = 'opts done';
+  $('d-opts').innerHTML = opts(i).o.map((x, j) => optHTML(x, j, i, true)).join('');
+  ding(); reveal(i, true);
+  $('b-luck').hidden = true; $('b-next').disabled = false; busy = false;
+  $('d-more').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
 }
+async function luck() {
+  if (busy || st.plan.ch[st.i] != null) return;
+  const b = [...$('d-opts').querySelectorAll('.opt')]; if (!b.length) return;
+  busy = true; const end = Math.floor(Math.random() * b.length);
+  host2('삑이가 고르는 중… 두구두구');
+  for (let n = still ? 0 : 12 + end, k = 0; k <= n; k++) { b.forEach(x => x.classList.remove('chosen')); b[still ? end : k % b.length].classList.add('chosen'); tick(); await wait(60 + 10 * k); }
+  b.forEach(x => x.classList.remove('chosen'));
+  busy = false; choose(end);
+}
+const host2 = t => { $('d-more').innerHTML = `<div class="host">${say('talk', esc(t))}</div>`; };
 
 /* route */
 function stops() {
-  return st.plan.s.map((s, i) => ({ i, ...slotInfo(i) })).filter(x => x.a).map(x => ({ i: x.i, place: x.a.e[0], h: x.a.h, leaf: x.s.leaf, ai: x.s.ai }));
+  return st.plan.s.map((s, i) => ({ i, s, c: chosen(i) })).filter(x => x.c).map(x => ({ i: x.i, place: x.c.name, h: x.c.h, leaf: x.s.leaf, ais: x.c.ais }));
 }
 function showRoute() {
   const S = stops(), gu = guName(st.r);
@@ -682,20 +674,32 @@ function showRoute() {
 }
 
 /* card */
+function verdict() {
+  const n = {}; let picks = 0;
+  for (let i = 0; i < SLOTS.length; i++) { const c = chosen(i); if (!c) continue; picks++; for (const k of c.ais) n[k] = (n[k] || 0) + 1; }
+  const max = Math.max(0, ...Object.values(n)), best = Object.keys(n).filter(k => n[k] === max);
+  const team = !picks ? '무소속' : best.length > 2 ? 'AI 골고루파' : best.map(k => AI[k]).join('·') + '파';
+  const solo = soloPicks(), major = [...Array(SLOTS.length).keys()].filter(i => (chosen(i)?.ais.length || 0) >= 3).length;
+  const S = stops(); let moves = 0, known = 0;
+  for (let k = 1; k < S.length; k++) if (S[k - 1].h && S[k].h) { known++; if (S[k - 1].h !== S[k].h) moves++; }
+  const style = solo >= 2 ? '우기는 AI 편드는 모험가' : major >= 3 ? '다수결 믿는 진행자' : known >= 2 && moves <= 1 ? '걷기 싫은 동선 지킴이' : '골고루 듣는 균형파';
+  return { team, style, max, picks, solo, n };
+}
+function wkText() { const w = D && Object.values(Object.values(D.data)[0] || {})[0]?.w; return w ? `GenRank는 매주 측정 · 이 데이터는 ${w} 주 측정분` : 'GenRank는 매주 측정해요'; }
 function showCard() {
   setTimeout(confetti, 250); setTimeout(ding, 250);
-  const gu = guName(st.r), hoods = [...new Set(stops().map(s => s.h).filter(Boolean))];
+  const gu = guName(st.r), hoods = [...new Set(stops().map(s => s.h).filter(Boolean))], V = verdict();
   $('msg').textContent = '';
-  { const t = soloCount();
-    host('h-card', 'clap', t ? `회의 끝! 우기기 ${t}번을 뚫고 하루가 완성됐어요.` : '회의 끝! 오늘은 아무도 안 우겼어요. 기적의 하루!'); }
-  $('poster').innerHTML = `<header><h3>AI가 짜준 나의 하루</h3><div class="stk">${SLOTS.map((_, i) => sic(i)).join('')}</div><p>서울 ${esc(gu)} · 싸움 지수 ${FIGHT[st.r]} ${esc(TIER(FIGHT[st.r]))}</p></header>` +
-    st.plan.s.map((s, i) => { const { a } = slotInfo(i);
-      return `<div class="prow"><b>${sic(i)}${SLOTS[i].t}</b><div><strong>${a ? esc(a.e[0]) : '자유시간'}</strong><small>${s.leaf ? esc(LEAF[s.leaf]) + ' · ' : ''}${esc(AI[s.ai])} 추천${a && a.h ? ' · ' + esc(a.h) : ''}</small></div></div>`; }).join('') +
-    `<footer><b>${hoods.length ? esc(hoods.join(' → ')) : '동선 미상'}</b><span>휴무: ${esc(AI[st.plan.rest])} · 우기기 ${soloCount()}번 · 데이터 GenRank.com</span></footer>`;
+  host('h-card', 'clap', V.picks ? `회의 끝! 이름 가리고 골랐더니 당신은 <b>${esc(V.team)}</b>. ${V.max > 1 ? `${V.picks}번 중 ${V.max}번이 그 AI의 1순위였어요.` : '고를 때마다 다른 AI의 1순위였어요. 한 AI만 믿지 않는 타입!'}` : '회의 끝! 오늘은 하루 종일 자유시간이에요.');
+  $('poster').innerHTML = `<header><h3>AI가 짜준 나의 하루</h3><div class="stk">${SLOTS.map((_, i) => sic(i)).join('')}</div><p>서울 ${esc(gu)} · 싸움 지수 ${FIGHT[st.r]} ${esc(TIER(FIGHT[st.r]))}</p><p class="style">블라인드로 골랐더니 ${esc(V.team)} · ${esc(V.style)}</p></header>` +
+    st.plan.s.map((s, i) => { const c = chosen(i);
+      return `<div class="prow"><b>${sic(i)}${SLOTS[i].t}</b><div><strong>${c ? esc(c.name) : '자유시간'}</strong><small>${s.leaf ? esc(LEAF[s.leaf]) + ' · ' : ''}${c ? esc(c.ais.map(k => AI[k]).join('·')) + ' 1순위' : '추천 없음'}${c && c.h ? ' · ' + esc(c.h) : ''}</small></div></div>`; }).join('') +
+    `<footer><b>${hoods.length ? esc(hoods.join(' → ')) : '동선 미상'}</b><span>우기기 편들기 ${V.solo}번 · ${esc(wkText())} · 데이터 GenRank.com</span></footer>`;
 }
 function cardText() {
-  return `AI가 짜준 나의 하루 · 서울 ${guName(st.r)} (싸움 지수 ${FIGHT[st.r]})\n` + st.plan.s.map((s, i) => { const { a } = slotInfo(i);
-    return `${SLOTS[i].t} ${SLOTS[i].n} — ${a ? a.e[0] + (a.h ? ' @' + a.h : '') : '자유시간'} [${AI[s.ai]}]`; }).join('\n') + `\n휴무: ${AI[st.plan.rest]} · 우기기 ${soloCount()}번\n데이터: GenRank.com`;
+  const V = verdict();
+  return `AI가 짜준 나의 하루 · 서울 ${guName(st.r)} (싸움 지수 ${FIGHT[st.r]})\n블라인드로 골랐더니 ${V.team} · ${V.style}\n` + st.plan.s.map((s, i) => { const c = chosen(i);
+    return `${SLOTS[i].t} ${SLOTS[i].n} — ${c ? c.name + (c.h ? ' @' + c.h : '') + ` [${c.ais.map(k => AI[k]).join('·')}]` : '자유시간'}`; }).join('\n') + `\n우기기 편들기 ${V.solo}번\n데이터: GenRank.com (${wkText()})\n${location.origin + location.pathname}`;
 }
 async function saveImg() {
   try {
@@ -707,20 +711,23 @@ async function saveImg() {
     x.fillStyle = '#16171c'; x.font = '64px "Do Hyeon"'; x.fillText('AI가 짜준 나의 하루', 44, 100);
     x.font = 'bold 28px "Noto Sans KR"'; x.fillText(`서울 ${gu} · 싸움 지수 ${FIGHT[st.r]} ${TIER(FIGHT[st.r])}`, 44, 150);
     const imgs = await Promise.all(ICO.map(s => new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">' + s + '</svg>'); })));
+    const V = verdict();
+    x.fillStyle = '#16171c'; x.font = '30px "Do Hyeon"'; x.fillText(`블라인드로 골랐더니 ${V.team} · ${V.style}`, 44, 182, W - 88);
     st.plan.s.forEach((s, i) => {
-      const y = 190 + i * 160, { a } = slotInfo(i);
+      const y = 200 + i * 156, a = chosen(i);
       x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.roundRect(28, y, W - 56, 140, 26); x.fill();
       if (imgs[i]) x.drawImage(imgs[i], 58, y + 10, 84, 84);
       x.fillStyle = '#16171c'; x.font = '28px "Do Hyeon"'; x.textAlign = 'center'; x.fillText(SLOTS[i].t, 100, y + 124); x.textAlign = 'left';
-      x.font = '42px "Do Hyeon"'; x.fillText((a ? a.e[0] : '자유시간').slice(0, 16), 190, y + 64);
+      x.font = '42px "Do Hyeon"'; x.fillText((a ? a.name : '자유시간').slice(0, 16), 190, y + 64);
       x.fillStyle = '#4a4c55'; x.font = '26px "Noto Sans KR"';
-      x.fillText(`${s.leaf ? LEAF[s.leaf] + ' · ' : ''}${AI[s.ai]} 추천${a && a.h ? ' · ' + a.h : ''}`, 190, y + 108);
+      x.fillText(`${s.leaf ? LEAF[s.leaf] + ' · ' : ''}${a ? a.ais.map(k => AI[k]).join('·') + ' 1순위' : '추천 없음'}${a && a.h ? ' · ' + a.h : ''}`, 190, y + 108, W - 260);
     });
     const hoods = [...new Set(stops().map(s => s.h).filter(Boolean))];
     x.fillStyle = '#fff'; x.font = '40px "Do Hyeon"'; x.fillText(hoods.length ? hoods.join(' → ') : '동선 미상', 44, 1060, 540);
     const mi = await new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MIC('clap').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="140" height="170" ')); });
     if (mi) x.drawImage(mi, 604, 978, 128, 155);
-    x.font = '26px "Noto Sans KR"'; x.fillText(`휴무: ${AI[st.plan.rest]} · 우기기 ${soloCount()}번 · 데이터 GenRank.com`, 44, 1110, 540);
+    x.font = '26px "Noto Sans KR"'; x.fillText(`우기기 편들기 ${V.solo}번 · 데이터 GenRank.com`, 44, 1104, 540);
+    x.font = '20px "Noto Sans KR"'; x.fillText(wkText(), 44, 1140, 540);
     const blob = await new Promise(r => c.toBlob(r, 'image/png')), name = `AI가짜준하루-${gu}.png`;
     const dl = window.claude?.use ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 3000))]) : undefined;
     if (dl) {
@@ -746,13 +753,13 @@ async function boot() {
   for (const r of D.regions) FIGHT[r.s] = fight(r.s);
   ORDER = D.regions.map(r => r.s);
   const wk = Object.values(Object.values(D.data)[0])[0]?.w;
-  $('wk').textContent = wk ? `${wk} 주 측정` : '';
+  $('wk').textContent = wkText(); $('cyc').textContent = `측정 주기: ${wkText()}. 매주 같은 질문을 AI들에게 다시 묻기 때문에 다음 주에는 후보가 달라질 수 있어요.`;
   $('tiles').innerHTML = D.regions.slice().sort((a, b) => FIGHT[b.s] - FIGHT[a.s]).map(r =>
     `<button class="tile" type="button" data-s="${esc(r.s)}" aria-pressed="false"><b>${esc(r.n)}</b><span>${FIGHT[r.s]}</span><small>${TIER(FIGHT[r.s])}</small></button>`).join('');
   drawClock();
   document.fonts.load('bold 40px "Noto Sans KR"').finally(makeOrbit);
-  if (st.r && !D.data[st.r]) st = { scene: 'start', r: null, plan: null, drawn: false, i: 0 };
-  if (['day','route','card'].includes(st.scene) && !st.drawn) st.scene = st.r ? 'draft' : 'start';
+  if (st.r && !D.data[st.r]) st = { scene: 'start', r: null, plan: null, i: 0 };
+  if (['day','route','card'].includes(st.scene) && !st.plan?.ch) { st.plan = null; st.scene = st.r ? 'region' : 'start'; }
   go(st.scene);
   REEL = await makeReel();
   if (REEL && st.r) REEL.set(st.r);
@@ -763,24 +770,23 @@ const sndLabel = () => { lab('snd', MUTE ? '소리 끔' : '소리 켬', MUTE ? '
 sndLabel();
 $('snd').addEventListener('click', () => { MUTE = !MUTE; try { localStorage.setItem('haru-mute', MUTE ? '1' : '0'); } catch {} sndLabel(); pop(); });
 $('b-spin').addEventListener('click', spin);
-$('b-region-ok').addEventListener('click', () => go('draft'));
+$('b-region-ok').addEventListener('click', () => { st.plan = newPlan(st.r); st.i = 0; go('day'); });
 $('tiles').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && !busy) chooseRegion(t.dataset.s); });
 $('q').addEventListener('input', e => {
   const v = norm(e.target.value); if (!v || busy) return;
   const r = D.regions.find(r => norm(r.n).startsWith(v) || r.al.some(a => norm(a).startsWith(v)));
   if (r) chooseRegion(r.s);
 });
-$('b-draw').addEventListener('click', draw);
-$('b-redraw').addEventListener('click', () => { if (busy) return; st.plan = newPlan(st.r); st.drawn = false; drawDraft(false); draw(); });
-$('b-next').addEventListener('click', () => { if (busy) return; if (st.i < SLOTS.length - 1) { st.i++; go('day'); } else go('route'); });
-$('b-swap').addEventListener('click', swap);
+$('d-opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) choose(+b.dataset.k); });
+$('b-luck').addEventListener('click', luck);
+$('b-next').addEventListener('click', () => { if (busy || st.plan.ch[st.i] == null) return; if (st.i < SLOTS.length - 1) { st.i++; go('day'); } else go('route'); });
 {
   let sx = 0, sy = 0;
   $('s-day').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $('s-day').addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (busy || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)) return;
-    if (dx < 0) $('b-next').click(); else $('back').click();
+    if (dx < 0) { if (!$('b-next').disabled) $('b-next').click(); } else $('back').click();
   }, { passive: true });
 }
 $('b-card').addEventListener('click', () => go('card'));
@@ -789,8 +795,8 @@ $('b-copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(cardText()); $('msg').textContent = '복사했어요. 단톡방에 붙여 넣어 보세요!'; }
   catch { $('msg').textContent = '여기서는 복사가 막혀 있어요.'; }
 });
-$('b-again').addEventListener('click', () => { st.plan = newPlan(st.r); st.drawn = false; st.i = 0; go('draft'); });
-$('b-other').addEventListener('click', () => { st.r = null; st.plan = null; st.drawn = false; st.i = 0; go('region'); });
+$('b-again').addEventListener('click', () => { st.plan = newPlan(st.r); st.i = 0; go('day'); });
+$('b-other').addEventListener('click', () => { st.r = null; st.plan = null; st.i = 0; go('region'); });
 $('back').addEventListener('click', () => {
   if (busy) return;
   if (st.scene === 'day' && st.i > 0) { st.i--; go('day'); return; }
@@ -798,14 +804,32 @@ $('back').addEventListener('click', () => {
   if (k > 0) { if (SCENES[k - 1] === 'day') st.i = SLOTS.length - 1; go(SCENES[k - 1]); }
 });
 
-$('b-start').disabled = true; lab('b-start', 'AI들 부르는 중…');
-fetch('haru.json').then(async r => {
-  if (!r.ok || !r.body) return r.json();
-  const rd = r.body.getReader(), parts = []; let n = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; lab('b-start', `AI들 부르는 중… ${Math.round(n / 1024)}KB`); }
-  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
-}).then(d => { D = d; $('b-start').disabled = false; lab('b-start', '회의 시작하기'); boot(); })
-  .catch(() => { lab('b-start', '데이터를 못 불러왔어요. 새로고침!'); $('b-start').disabled = true; });
+function loadState(msg, retry) {
+  $('load-state').hidden = !msg; $('load-msg').textContent = msg || ''; $('b-retry').hidden = !retry;
+}
+function load() {
+  $('b-start').disabled = true; lab('b-start', 'AI들 부르는 중…'); loadState('');
+  const ac = new AbortController();
+  const slow = setTimeout(() => loadState('조금 느리네요… AI 6곳의 답변 700KB를 받는 중이에요. 잠시만요!'), 6000);
+  const dead = setTimeout(() => ac.abort(), 30000);
+  fetch('haru.json', { signal: ac.signal, cache: 'no-cache' }).then(async r => {
+    if (!r.ok) throw new Error('http ' + r.status);
+    if (!r.body) return r.json();
+    const rd = r.body.getReader(), parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; lab('b-start', `AI들 부르는 중… ${Math.round(n / 1024)}KB`); }
+    return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  }).then(d => {
+    clearTimeout(slow); clearTimeout(dead);
+    if (!d?.regions?.length || !d.data || !Object.keys(d.data).length) { lab('b-start', '데이터가 비어 있어요'); loadState('받아 온 데이터에 동네가 하나도 없어요. 잠시 뒤 다시 시도해 주세요.', true); return; }
+    D = d; loadState(''); $('b-start').disabled = false; lab('b-start', '회의 시작하기'); boot();
+  }).catch(e => {
+    clearTimeout(slow); clearTimeout(dead);
+    lab('b-start', '데이터를 못 불러왔어요');
+    loadState(e?.name === 'AbortError' ? '응답이 30초 넘게 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.' : '데이터를 불러오다 문제가 생겼어요. 다시 시도해 주세요.', true);
+  });
+}
+$('b-retry').addEventListener('click', () => { pop(); load(); });
+load();
 }
 </script>
 </body>
