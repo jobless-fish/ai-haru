@@ -109,6 +109,16 @@ let st = Object.assign({ scene: 'start', r: null, plan: null, i: 0 }, window.cla
 const save = () => window.claude?.hot?.snapshot?.(() => ({ scene: st.scene, r: st.r, plan: st.plan, i: st.i }));
 
 function top(q, ai) { const a = q?.a?.[ai]; return a && a.s === 'ok' && a.e.length ? a : null; }
+/* GenRank.com 페이지 주소: 구 페이지 /ko-kr/r/{구}, 구 안의 업종 순위 /ko-kr/c/{업종}/r/{구} (사이트에 공개된 업종만) */
+const GR = 'https://www.genrank.com/ko-kr';
+function grUrl(slug, leaf) {
+  const r = D.regions.find(x => x.s === slug);
+  return leaf && r?.pub?.includes(leaf) ? `${GR}/c/${leaf}/r/${slug}` : `${GR}/r/${slug}`;
+}
+function grLink(slug, leaf) {
+  const ok = D.regions.find(x => x.s === slug)?.pub?.includes(leaf);
+  return `<a href="${esc(grUrl(slug, leaf))}" rel="noopener">GenRank.com ${esc(guName(slug))} ${ok ? esc(LEAF[leaf]) + ' 순위' : '페이지'} ↗</a>${ok ? '' : ' (이 업종 순위는 아직 사이트에 공개 전)'}`;
+}
 function guName(s) { return D.regions.find(x => x.s === s)?.n || ''; }
 function fight(slug) {
   let agree = 0, tot = 0;
@@ -260,6 +270,7 @@ function setWin(slug, done) {
   $('w-name').textContent = guName(slug);
   $('w-fight').textContent = done ? `서울 ${guName(slug)} · 싸움 지수 ${FIGHT[slug]} · ${TIER(FIGHT[slug])}` : '두구두구…';
   $('w-desc').textContent = done ? TDESC(FIGHT[slug]) : '';
+  $('w-gr').hidden = !done; if (done) { $('w-gr').href = grUrl(slug); $('w-gr').textContent = `GenRank.com에서 ${guName(slug)} 순위 보기 ↗`; }
   if (done) { const f = FIGHT[slug];
     if (f >= 95) host('h-region', 'howl', `싸움 지수 ${f}, 대혼란 동네! 벌써 귀에서 삐이익—`);
     else if (f >= 88) host('h-region', 'sweat', `싸움 지수 ${f}. 말다툼이 잦은 동네네요… 진행 잘 해 볼게요.`);
@@ -339,6 +350,7 @@ function reveal(i, fresh) {
     <div class="host">${say(JM, `<span class="joke">${esc(jk)}</span>`)}</div>
     ${a.q ? `<q>${esc(a.q)}</q>` : ''}
     <div class="meta">${badge(c.ais[0])} 답변에서 · <a href="${esc(nv)}" rel="noopener">네이버 지도</a>${cit ? ` · 인용 출처 <a href="${esc(cit.u)}" rel="noopener">${esc(cit.d)}</a>` : ''}</div>
+    <div class="meta">이 데이터: ${grLink(st.r, st.plan.s[i].leaf)}</div>
   </div>`;
   if (fresh && JM === 'clap') confetti();
 }
@@ -380,7 +392,7 @@ function showRoute() {
       const m = !p.h || !s.h ? ['', 0] : p.h === s.h ? [`같은 ${s.h} 안에서 이동`, 0] : (moves++, [`${p.h} → ${s.h}`, 1]);
       html += `<li class="move${m[1] ? ' far' : ''}">${esc(m[0])}</li>`;
     }
-    html += `<li class="stop"><b>${sic(s.i)}${SLOTS[s.i].t}</b><div><strong>${esc(s.place)}</strong><small>${esc(LEAF[s.leaf])} · ${esc(s.h ? s.h + ' 근처' : gu + ' 어딘가')}</small></div></li>`;
+    html += `<li class="stop"><b>${sic(s.i)}${SLOTS[s.i].t}</b><div><strong>${esc(s.place)}</strong><small>${esc(LEAF[s.leaf])} · ${esc(s.h ? s.h + ' 근처' : gu + ' 어딘가')} · <a href="${esc(grUrl(st.r, s.leaf))}" rel="noopener">GenRank 순위</a></small></div></li>`;
   });
   $('legs').innerHTML = html || '<li class="stop"><b>—</b><div><strong>하루 종일 자유시간</strong></div></li>';
   const hoods = [...new Set(S.map(s => s.h).filter(Boolean))];
@@ -417,12 +429,12 @@ function showCard() {
   $('poster').innerHTML = `<header><h3>AI가 짜준 나의 하루</h3><div class="stk">${SLOTS.map((_, i) => sic(i)).join('')}</div><p>서울 ${esc(gu)} · 싸움 지수 ${FIGHT[st.r]} ${esc(TIER(FIGHT[st.r]))}</p><p class="style">블라인드로 골랐더니 ${esc(V.team)} · ${esc(V.style)}</p></header>` +
     st.plan.s.map((s, i) => { const c = chosen(i);
       return `<div class="prow"><b>${sic(i)}${SLOTS[i].t}</b><div><strong>${c ? esc(c.name) : '자유시간'}</strong><small>${s.leaf ? esc(LEAF[s.leaf]) + ' · ' : ''}${c ? esc(c.ais.map(k => AI[k]).join('·')) + ' 1순위' : '추천 없음'}${c && c.h ? ' · ' + esc(c.h) : ''}</small></div></div>`; }).join('') +
-    `<footer><b>${hoods.length ? esc(hoods.join(' → ')) : '동선 미상'}</b><span>우기기 편들기 ${V.solo}번 · ${esc(wkText())} · 데이터 GenRank.com</span></footer>`;
+    `<footer><b>${hoods.length ? esc(hoods.join(' → ')) : '동선 미상'}</b><span>우기기 편들기 ${V.solo}번 · ${esc(wkText())} · 데이터 <a href="${esc(grUrl(st.r))}" rel="noopener">GenRank.com ${esc(gu)}</a></span></footer>`;
 }
 function cardText() {
   const V = verdict();
   return `AI가 짜준 나의 하루 · 서울 ${guName(st.r)} (싸움 지수 ${FIGHT[st.r]})\n블라인드로 골랐더니 ${V.team} · ${V.style}\n` + st.plan.s.map((s, i) => { const c = chosen(i);
-    return `${SLOTS[i].t} ${SLOTS[i].n} — ${c ? c.name + (c.h ? ' @' + c.h : '') + ` [${c.ais.map(k => AI[k]).join('·')}]` : '자유시간'}`; }).join('\n') + `\n우기기 편들기 ${V.solo}번\n데이터: GenRank.com (${wkText()})\n${location.origin + location.pathname}`;
+    return `${SLOTS[i].t} ${SLOTS[i].n} — ${c ? c.name + (c.h ? ' @' + c.h : '') + ` [${c.ais.map(k => AI[k]).join('·')}]` : '자유시간'}`; }).join('\n') + `\n우기기 편들기 ${V.solo}번\n데이터: GenRank.com (${wkText()}) ${grUrl(st.r)}\n${location.origin + location.pathname}`;
 }
 async function saveImg() {
   try {

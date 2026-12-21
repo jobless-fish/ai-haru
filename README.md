@@ -91,6 +91,19 @@ GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
 - "이 구에서 블라인드 결정 게임 하기"를 누르면 `?gu=<구>` 주소로 게임이 그 구를 고른 채 시작됩니다.
 - 시작 화면 아래 "서울 25개 구별 AI 추천 비교 페이지"에서 모두 열 수 있습니다.
 
+## GenRank.com으로 이어지는 링크
+
+데이터를 보여 주는 곳마다 그 데이터가 나온 GenRank.com 페이지로 링크를 답니다.
+
+| 어디서 | 링크 |
+|---|---|
+| 가게를 고른 뒤 공개 화면 | 그 구·업종의 GenRank 순위 `https://www.genrank.com/ko-kr/c/{업종}/r/{구}` (예: [송파 카페](https://www.genrank.com/ko-kr/c/places-cafes/r/seoul-songpa)) |
+| 동선의 각 가게 | 위와 같은 구·업종 순위 |
+| 동네 룰렛 결과, 회의록 카드, 복사한 텍스트 | 그 구의 GenRank 페이지 `https://www.genrank.com/ko-kr/r/{구}` (예: [송파구](https://www.genrank.com/ko-kr/r/seoul-songpa)) |
+| 구 페이지 `gu/{구}/` | 구 전체 순위, 질문마다 구·업종 순위, 예시 하루의 가게마다 순위 |
+
+GenRank 사이트에 아직 공개되지 않은 업종(점심·맛집)은 업종 순위 대신 구 페이지로 연결하고 그렇게 표시합니다. 공개 여부는 `GET /api/v2/regions`의 `leaves[].published`로 판단합니다.
+
 ## 매주 새 측정 반영
 
 GenRank.com은 같은 질문을 매주 AI들에게 다시 묻습니다([측정 방법](https://www.genrank.com/methodology?hl=ko)).

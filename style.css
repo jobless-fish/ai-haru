@@ -177,6 +177,9 @@ details.oth summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;
 @keyframes wob{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
 @keyframes tick{to{transform:translateX(-50%) rotate(560deg)}}
 }
+.grlink{display:inline-block;margin:8px 16px 0;color:#ffd23f;font-weight:700;font-size:15px}
+.grlink[hidden]{display:none}
+.poster footer a{color:inherit}
 .lead{margin:-6px 0 0;font-size:17px;font-weight:700;line-height:1.45}
 details.gus summary{cursor:pointer}
 .gulist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}

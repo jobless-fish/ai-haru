@@ -33,6 +33,10 @@ e = lambda s: html.escape(str(s or ''), quote=True)
 norm = lambda s: re.sub(r'\s', '', str(s))
 
 
+def gr_url(slug, leaf=None, pub=()):  # GenRank.com 페이지: 구 /ko-kr/r/{구}, 구 안의 업종 /ko-kr/c/{업종}/r/{구}
+    return f'{GENRANK}/ko-kr/c/{leaf}/r/{slug}' if leaf and leaf in pub else f'{GENRANK}/ko-kr/r/{slug}'
+
+
 def top(q, k):
     a = (q.get('a') or {}).get(k)
     return a if a and a.get('s') == 'ok' and a.get('e') else None
@@ -116,6 +120,7 @@ footer{margin-top:40px;font-size:14px;color:#3b3c44}
 
 def page(r, reg, f, all_regions):
     slug, gu = r['s'], r['n']
+    pub = r.get('pub', [])
     short = gu[:-1]
     w = next(iter(reg.values()))['w']
     day = sample_day(reg)
@@ -136,7 +141,7 @@ def page(r, reg, f, all_regions):
             rows.append(f'<li><b>{d["t"]}</b><div><strong>자유시간</strong><small>{e(d["n"])} · 이 시간대 답변 없음</small></div></li>'); continue
         rows.append(f'<li><b>{d["t"]}</b><div><strong>{e(p["name"])}</strong><small>{e(d["n"])} · {e(LEAF[d["leaf"]])} · '
                     f'후보 {d["cnt"]}곳 중 1순위 표 {len(p["ais"])} · {e(" · ".join(AI[k] for k in p["ais"]))}'
-                    f'{" · " + e(p["h"]) + " 근처" if p["h"] else ""}</small></div></li>')
+                    f'{" · " + e(p["h"]) + " 근처" if p["h"] else ""} · <a href="{gr_url(slug, d["leaf"], pub)}" rel="noopener">GenRank 순위</a></small></div></li>')
     qs = []
     for leaf, q in reg.items():
         o = options(q)
@@ -146,7 +151,10 @@ def page(r, reg, f, all_regions):
         most = max(o, key=lambda x: len(x['ais'])) if o else None
         note = ('AI가 하나도 가게를 꼽지 않았어요.' if not o else
                 f'1순위가 {len(o)}곳으로 갈렸어요.' + (f' {e(most["name"])}을(를) {len(most["ais"])}곳이 함께 꼽았어요.' if len(most['ais']) > 1 else ' 겹친 1순위가 하나도 없어요.'))
+        link = (f'<a href="{gr_url(slug, leaf, pub)}" rel="noopener">GenRank.com {e(gu)} {e(LEAF.get(leaf, leaf))} 순위 ↗</a>' if leaf in pub
+                else f'<a href="{gr_url(slug)}" rel="noopener">GenRank.com {e(gu)} 페이지 ↗</a> (이 업종 순위는 아직 사이트에 공개 전)')
         qs.append(f'<section><h3 class="q">“{e(q["q"])}” <span class="muted">{e(LEAF.get(leaf, leaf))}</span></h3>'
+                  f'<p class="muted">{link}</p>'
                   f'<p class="muted">{note}</p><table><thead><tr><th>AI</th><th>1순위 가게</th><th>동네(짐작)</th></tr></thead><tbody>{trs}</tbody></table></section>')
     others = ''.join(f'<li><a href="../{x["s"]}/">{e(x["n"])}</a></li>' for x in all_regions if x['s'] != slug)
     return f'''<!DOCTYPE html>
@@ -178,6 +186,7 @@ def page(r, reg, f, all_regions):
 <p class="lead">{e(short)}에서 오늘 어디 갈지, AI 6곳의 실제 1순위 추천을 비교하고 블라인드로 골라 정해 보세요.</p>
 <a class="cta" href="../../?gu={slug}">{e(gu)}에서 블라인드 결정 게임 하기</a>
 <div class="box"><span class="big">{f}</span> AI 싸움 지수 · {tier(f)}
+<p><a href="{gr_url(slug)}" rel="noopener">GenRank.com에서 {e(gu)} 전체 순위 보기 ↗</a></p>
 <p class="muted">같은 질문에 AI를 둘씩 짝지었을 때 1순위 가게가 서로 다른 짝의 비율(0~100)이에요. 높을수록 AI마다 딴소리를 해요.</p></div>
 
 <h2>다수결로 짠 {e(gu)} 하루 (예시)</h2>
@@ -192,7 +201,7 @@ def page(r, reg, f, all_regions):
 <ul class="gus">{others}</ul>
 
 <footer>
-<p>출처: <a href="{GENRANK}" rel="noopener">GenRank.com</a> 지역 지수. GenRank.com은 같은 질문을 매주 AI들에게 다시 묻습니다(<a href="{METHOD}" rel="noopener">측정 방법</a>). 이 페이지는 {e(w)} 주 측정분입니다.</p>
+<p>출처: <a href="{gr_url(slug)}" rel="noopener">GenRank.com {e(gu)} 지역 지수</a>. GenRank.com은 같은 질문을 매주 AI들에게 다시 묻습니다(<a href="{METHOD}" rel="noopener">측정 방법</a>). 이 페이지는 {e(w)} 주 측정분입니다.</p>
 <p>동네 이름은 AI 답변과 지점명에서 짐작한 것이라 틀릴 수 있습니다. 점심(맛집) 항목은 GenRank.com 공식 사이트에는 아직 공개되지 않은 측정값입니다.</p>
 </footer>
 </main>

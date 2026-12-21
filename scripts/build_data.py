@@ -66,7 +66,7 @@ for f in sorted(glob.glob(f'{base}/raw/*.json')):
         ans[r['model_id']] = {'s': r['status'], 'e': ents[:4], 'q': quote(r.get('response_text') or '', ents[0]) if ents else None, 'c': cites, 'h': hood(ents[0], r.get('response_text') or '', R) if ents else None}
     out.setdefault(reg, {})[leaf] = {'q': d['question']['text'], 'w': d['week_start'], 'a': ans}
 data = {
-  'regions': [{'s': s, 'n': r['name_ko'], 'al': r.get('aliases', [])} for s, r in sorted(seoul.items(), key=lambda x: x[1]['name_ko']) if s in out],
+  'regions': [{'s': s, 'n': r['name_ko'], 'al': r.get('aliases', []), 'pub': [l['key'] for l in r['leaves'] if l.get('published') and l['key'] in out[s]]} for s, r in sorted(seoul.items(), key=lambda x: x[1]['name_ko']) if s in out],
   'data': out,
 }
 json.dump(data, open(out_path, 'w'), ensure_ascii=False, separators=(',', ':'))
