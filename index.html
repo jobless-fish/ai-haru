@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" id="tc" content="#ffd23f">
 <meta name="description" content="주말 아침 &quot;어디 갈래?&quot;를 끝내는 AI 블라인드 결정 게임. GenRank.com에 기록된 AI 6곳의 실제 1순위 추천을 이름 가리고 골라 하루 회의록을 만듭니다.">
-<title>AI가 짜준 하루</title>
+<title>AI가 짜준 하루: AI 6곳 추천을 이름 가리고 고르는 결정 게임</title>
+<link rel="canonical" href="https://jobless-fish.github.io/ai-haru/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI가 짜준 하루">
+<meta property="og:title" content="AI가 짜준 하루: 오늘 어디 갈지, AI 6곳 추천을 이름 가리고 골라 정하기">
+<meta property="og:description" content="ChatGPT·Claude·Gemini·구글·네이버 AI가 서울 25개 구에서 실제로 꼽은 1순위 가게를 블라인드로 골라 하루 동선과 회의록을 만듭니다. 데이터 GenRank.com.">
+<meta property="og:url" content="https://jobless-fish.github.io/ai-haru/">
+<meta property="og:image" content="https://jobless-fish.github.io/ai-haru/og/main.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -23,11 +33,13 @@
     <div class="orbit" id="orbit" aria-hidden="true"><div class="clock" id="clock"><i class="hand"></i><i class="hand m"></i><i class="pin"></i></div></div>
     <span class="tag">실제 AI 답변 <b>×</b> 서울 25개 구</span>
     <h1 tabindex="-1">AI가<br>짜준 하루</h1>
+    <p class="lead">AI 6곳이 실제로 추천한 가게를 이름 가리고 골라, 오늘 갈 곳과 동선을 정하는 결정 게임</p>
     <div class="ribbon" aria-hidden="true"><div class="track"><div class="grp"><svg class="sic" aria-hidden="true"><use href="#ic-0"/></svg><span>10:00 모닝 커피</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-1"/></svg><span>12:30 점심</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-2"/></svg><span>15:00 오후 일정</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-3"/></svg><span>18:00 운동</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-4"/></svg><span>20:30 하루 마무리</span><i>✦</i></div><div class="grp"><svg class="sic" aria-hidden="true"><use href="#ic-0"/></svg><span>10:00 모닝 커피</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-1"/></svg><span>12:30 점심</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-2"/></svg><span>15:00 오후 일정</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-3"/></svg><span>18:00 운동</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-4"/></svg><span>20:30 하루 마무리</span><i>✦</i></div></div></div>
     <div class="host" id="h-start"></div>
     <div class="state" id="load-state" hidden aria-live="polite"><p id="load-msg"></p><button class="btn lite" id="b-retry" type="button" hidden><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>다시 시도</span></button></div>
     <div class="btns"><button class="btn hot" id="b-start" type="button"><svg class="i" aria-hidden="true"><use href="#u-play"/></svg><span>회의 시작하기</span></button></div>
     <p class="small"><a href="https://www.genrank.com" rel="noopener">GenRank.com</a>이 실제로 기록한 AI 6곳의 답변 · <span id="wk">GenRank는 매주 측정해요</span></p>
+    <details class="small gus"><summary>서울 25개 구별 AI 추천 비교 페이지</summary><!-- gu-links --><ul class="gulist"><li><a href="gu/seoul-gangdong/">강동구 <span>98</span></a></li><li><a href="gu/seoul-dobong/">도봉구 <span>98</span></a></li><li><a href="gu/seoul-mapo/">마포구 <span>98</span></a></li><li><a href="gu/seoul-songpa/">송파구 <span>98</span></a></li><li><a href="gu/seoul-gwanak/">관악구 <span>97</span></a></li><li><a href="gu/seoul-seongbuk/">성북구 <span>97</span></a></li><li><a href="gu/seoul-eunpyeong/">은평구 <span>97</span></a></li><li><a href="gu/seoul-jungnang/">중랑구 <span>96</span></a></li><li><a href="gu/seoul-nowon/">노원구 <span>95</span></a></li><li><a href="gu/seoul-gangbuk/">강북구 <span>94</span></a></li><li><a href="gu/seoul-yangcheon/">양천구 <span>93</span></a></li><li><a href="gu/seoul-yeongdeungpo/">영등포구 <span>93</span></a></li><li><a href="gu/seoul-gangnam/">강남구 <span>92</span></a></li><li><a href="gu/seoul-seocho/">서초구 <span>92</span></a></li><li><a href="gu/seoul-dongdaemun/">동대문구 <span>91</span></a></li><li><a href="gu/seoul-jung/">중구 <span>91</span></a></li><li><a href="gu/seoul-guro/">구로구 <span>89</span></a></li><li><a href="gu/seoul-dongjak/">동작구 <span>89</span></a></li><li><a href="gu/seoul-seodaemun/">서대문구 <span>87</span></a></li><li><a href="gu/seoul-gwangjin/">광진구 <span>86</span></a></li><li><a href="gu/seoul-gangseo/">강서구 <span>85</span></a></li><li><a href="gu/seoul-yongsan/">용산구 <span>85</span></a></li><li><a href="gu/seoul-seongdong/">성동구 <span>83</span></a></li><li><a href="gu/seoul-jongno/">종로구 <span>81</span></a></li><li><a href="gu/seoul-geumcheon/">금천구 <span>78</span></a></li></ul><!-- /gu-links --></details>
   </section>
 
   <section class="scene" id="s-region" hidden>
@@ -87,6 +99,7 @@
     </div>
     <details class="small"><summary>이 데이터는 어디서 왔나요</summary>
       <p>후보 카드는 해당 구의 질문(예: “마포 카페 추천해 줘”)에 AI 6곳이 실제로 답한 추천 목록의 1순위를 모은 것입니다. 같은 가게를 꼽은 AI는 한 카드로 묶었고, 인용문과 출처도 그 답변에서 가져왔습니다. 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> 지역 지수.</p>
+      <p>측정 방법: <a href="https://www.genrank.com/methodology?hl=ko" rel="noopener">GenRank.com 방법론</a> · 구별 비교: 시작 화면의 “서울 25개 구별 AI 추천 비교 페이지”</p>
       <p id="cyc">측정 주기: GenRank는 매주 같은 질문을 AI들에게 다시 묻습니다.</p>
       <p>AI 싸움 지수는 그 구의 질문마다 AI를 둘씩 짝지었을 때 1순위 가게가 서로 다른 짝의 비율(0~100)입니다. 점심(맛집) 항목은 GenRank.com 공식 사이트에는 아직 공개되지 않은 측정값입니다. 웃음 문구는 같은 데이터에서 규칙으로 만든 것이며 가게에 대한 평가가 아닙니다.</p>
     </details>

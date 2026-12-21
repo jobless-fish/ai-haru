@@ -47,7 +47,7 @@ h2{font:400 clamp(34px,8vw,48px)/1.05 "Do Hyeon",sans-serif;margin:0}
 .row2 .btn .i{width:22px;height:22px}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .ai{display:inline-block;padding:3px 11px;border-radius:99px;background:var(--c,#333);color:#fff;font:700 14px/1.4 "Noto Sans KR",sans-serif;white-space:nowrap}
-.orbit{position:relative;width:100%;height:min(27vh,220px);margin:0 auto -14px;touch-action:pan-y}
+.orbit{position:relative;width:100%;height:min(22vh,190px);margin:0 auto -14px;touch-action:pan-y}
 .orbit canvas{display:block;width:100%;height:100%}
 .orbit.on3d .clock{display:none}
 .clock{position:relative;width:min(40vw,190px);aspect-ratio:1;margin:10px auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c9,#ffb347 70%);box-shadow:inset -14px -18px 0 rgba(0,0,0,.08),0 12px 0 rgba(0,0,0,.12)}
@@ -177,3 +177,26 @@ details.oth summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;
 @keyframes wob{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
 @keyframes tick{to{transform:translateX(-50%) rotate(560deg)}}
 }
+.lead{margin:-6px 0 0;font-size:17px;font-weight:700;line-height:1.45}
+details.gus summary{cursor:pointer}
+.gulist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gulist a{display:inline-block;padding:4px 9px;border-radius:10px;background:var(--soft);text-decoration:none;font-weight:700}
+.gulist span{color:var(--acc)}
+/* 좁은 화면(작은 휴대폰) */
+@media(max-width:360px){
+  .btn{min-height:58px;font-size:20px;padding:0 14px}
+  .row2{grid-template-columns:1fr}
+  .opt{grid-template-columns:38px minmax(0,1fr);padding:10px 12px}
+  .opt .k{width:38px;height:38px;font-size:22px}
+  .opt strong{font-size:22px}
+  .when b{font-size:52px}
+  .lead{font-size:15px}
+}
+/* 넓은 화면(태블릿·PC): 후보 카드를 두 줄로, 회의록 버튼은 넓게 */
+@media(min-width:760px){
+  .scene{max-width:720px}
+  .opts{grid-template-columns:1fr 1fr}
+  .poster{max-width:440px}
+  .lead{font-size:19px}
+}
+#s-start{gap:14px}

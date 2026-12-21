@@ -1,0 +1,38 @@
+# 매주 월요일 GenRank 새 측정을 확인하고, 나왔으면 데이터·구 페이지·공유 그림을 다시 만들어 배포합니다.
+# 저장소 Settings > Secrets and variables > Actions 에 GENRANK_API_KEY 를 넣어야 동작합니다(없으면 건너뜀).
+name: 매주 GenRank 새 측정 반영
+on:
+  schedule:
+    - cron: '23 3 * * 1'   # 매주 월요일 12:23 (한국 시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: r
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 scripts/refresh.py
+      - if: steps.r.outputs.changed == 'true'
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+          node scripts/build_og.js
+      - if: steps.r.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "ai-haru-bot"
+          git config user.email "ai-haru@users.noreply.github.com"
+          git add haru.json gu og sitemap.xml index.html
+          git commit -m "GenRank 새 주 측정 반영"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

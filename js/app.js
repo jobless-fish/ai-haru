@@ -69,7 +69,7 @@ const MIC = (() => {
 let JM = 'talk';
 const say = (m, html) => `${MIC(m)}<p class="say"><span class="nm">진행자 삑이</span>${html}</p>`;
 const host = (id, m, html) => { $(id).innerHTML = say(m, html); };
-host('h-start', 'talk', '주말 아침 단톡방, “오늘 어디 갈래?”만 30분째죠? AI 하나 말만 믿지 말고, <b>AI 6곳의 1순위를 이름 가리고</b> 골라 봐요. 다 고르면 단톡방에 올릴 회의록이 나와요.');
+host('h-start', 'talk', '“오늘 어디 갈래?”만 30분째죠? 다섯 번만 고르면 <b>단톡방에 올릴 회의록</b>이 나와요.');
 const badge = k => `<span class="ai" style="--c:${COL[k]}">${esc(AI[k])}</span>`;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -476,13 +476,15 @@ async function boot() {
   for (const r of D.regions) FIGHT[r.s] = fight(r.s);
   ORDER = D.regions.map(r => r.s);
   const wk = Object.values(Object.values(D.data)[0])[0]?.w;
-  $('wk').textContent = wkText(); $('cyc').textContent = `측정 주기: ${wkText()}. 매주 같은 질문을 AI들에게 다시 묻기 때문에 다음 주에는 후보가 달라질 수 있어요.`;
+  $('wk').textContent = wkText(); $('cyc').textContent = `측정 주기: ${wkText()}. GenRank.com은 같은 질문을 매주 AI들에게 다시 묻고, 이 앱은 매주 월요일 새 측정이 나왔는지 확인해 데이터를 바꿉니다. 그래서 다음 주에는 후보가 달라질 수 있어요.`;
   $('tiles').innerHTML = D.regions.slice().sort((a, b) => FIGHT[b.s] - FIGHT[a.s]).map(r =>
     `<button class="tile" type="button" data-s="${esc(r.s)}" aria-pressed="false"><b>${esc(r.n)}</b><span>${FIGHT[r.s]}</span><small>${TIER(FIGHT[r.s])}</small></button>`).join('');
   drawClock();
   document.fonts.load('bold 40px "Noto Sans KR"').finally(makeOrbit);
   if (st.r && !D.data[st.r]) st = { scene: 'start', r: null, plan: null, i: 0 };
   if (['day','route','card'].includes(st.scene) && !st.plan?.ch) { st.plan = null; st.scene = st.r ? 'region' : 'start'; }
+  { const g = new URLSearchParams(location.search).get('gu');  // gu/<구>/ 페이지에서 들어오면 그 구를 고른 채 시작
+    if (g && D.data[g] && st.r !== g) { st = { scene: 'region', r: g, plan: null, i: 0 }; } }
   go(st.scene);
   REEL = await makeReel();
   if (REEL && st.r) REEL.set(st.r);

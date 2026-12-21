@@ -58,6 +58,50 @@ GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
 
 ---
 
+## 실제로 해 본 결과
+
+2026-12-20 주 데이터로 송파구(싸움 지수 98)를 골라, 시간대마다 1순위 표가 가장 많은 후보를 골라 본 기록입니다. 게임 화면이 그대로 만든 결과입니다.
+
+| 시작 | 블라인드 후보 | 고른 뒤 공개 | 동선 | 회의록 |
+|---|---|---|---|---|
+| ![시작 화면](docs/shot-1-start.png) | ![이름 가린 후보 카드](docs/shot-2-blind.png) | ![추천 AI 공개와 삑이 반응](docs/shot-3-reveal.png) | ![하루 동선](docs/shot-4-route.png) | ![회의록 카드](docs/shot-5-card.png) |
+
+| 시간 | 고른 가게 | 고른 뒤 삑이 반응 |
+|---|---|---|
+| 10:00 | 트레스드 | 이건 Claude 혼자 우기던 곳! 나머지 AI는 이름도 안 꺼냈어요. 우기는 AI 편을 들었네요. |
+| 12:30 | 본디 | 또 네이버 AI 브리핑 혼자 우기던 곳! 우기기 편들기 2번째, 당신 AI 취향이 독특해요. |
+| 15:00 | CHOP헤어 잠실점 | ChatGPT의 1순위였어요. 다른 AI 1곳도 목록에는 올렸으니 꽤 아는 집! |
+| 18:00 | 블리 필라테스 | 또 Claude 혼자 우기던 곳! 우기기 편들기 3번째, 당신 AI 취향이 독특해요. |
+| 20:30 | 송파스터디독서실 | Gemini의 추천이에요. 아까 그 송파 그대로라 걸을 일이 없어요. 동선 지킴이! |
+
+- **완성된 동선:** 잠실 → 송파 이동 1번, 나머지는 같은 동네 안에서 이동
+- **회의록 결과:** 블라인드로 골랐더니 **Claude파** · 우기는 AI 편드는 모험가 (우기기 편들기 3번)
+
+후보마다 1순위 표가 거의 1표씩이라, 다수결로 고르려 해도 한 AI만 꼽은 곳을 고르게 됩니다. 송파구에서 AI끼리 의견이 얼마나 갈리는지가 결과에 그대로 드러납니다.
+
+---
+
+## 구마다 따로 열리는 페이지
+
+[`gu/<구>/`](gu/seoul-songpa/) 주소로 서울 25개 구가 각각 한 페이지씩 열립니다. 예: https://jobless-fish.github.io/ai-haru/gu/seoul-songpa/
+
+- 그 구의 질문 10개마다 AI 6곳의 1순위 가게를 표로 보여 주고, 다수결로 짠 예시 하루와 동선을 보여 줍니다.
+- 내용이 첫 HTML에 그대로 들어 있어 검색엔진이 바로 읽을 수 있습니다. `robots.txt`, `sitemap.xml`을 둡니다.
+- 페이지마다 제목, 설명(meta description), 공유 그림(og:image, `og/<구>.png`)이 다릅니다.
+- "이 구에서 블라인드 결정 게임 하기"를 누르면 `?gu=<구>` 주소로 게임이 그 구를 고른 채 시작됩니다.
+- 시작 화면 아래 "서울 25개 구별 AI 추천 비교 페이지"에서 모두 열 수 있습니다.
+
+## 매주 새 측정 반영
+
+GenRank.com은 같은 질문을 매주 AI들에게 다시 묻습니다([측정 방법](https://www.genrank.com/methodology?hl=ko)).
+
+- [`scripts/refresh.py`](scripts/refresh.py)는 지금 데이터의 측정 주와 GenRank API가 돌려주는 최신 측정 주(`meta.week_start`)를 비교합니다. 같으면 API를 1번만 쓰고 끝냅니다. 다르면 200개 질문을 다시 받아 `haru.json`, 구 페이지, `sitemap.xml`을 새로 만듭니다.
+- [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml)가 매주 월요일 12:23(한국 시간)에 이 스크립트를 돌립니다. 새 측정이 있으면 공유 그림까지 다시 만들어 커밋하고 배포합니다.
+- 키는 저장소 비밀값 `GENRANK_API_KEY`로만 받습니다. 없으면 갱신을 건너뜁니다.
+- 화면에는 지금 데이터의 측정 주("이 데이터는 2026-12-20 주 측정분")를 시작 화면, 회의록 카드, 데이터 설명에 표시합니다.
+
+---
+
 ## GenRank 데이터를 어떻게 쓰나요
 
 이 앱의 모든 가게, 인용문, 출처 링크, 반응 문구는 GenRank가 실제로 기록한 AI 답변에서 나옵니다. 데이터가 없으면 놀이가 성립하지 않습니다.
@@ -91,10 +135,17 @@ index.html          화면 뼈대 (빌드 없음)
 style.css           디자인
 js/load.js          데이터 불러오기와 상태 화면: 느린 응답·오류·빈 결과 안내, 다시 시도
 js/app.js           게임 진행: 동네 룰렛 → 블라인드 고르기 → 동선 → 회의록
+gu/<구>/index.html  구마다 따로 열리는 비교 페이지 25개 (scripts/build_pages.py가 만듦)
+og/                 공유 그림 26장 (scripts/build_og.js가 만듦)
+docs/               README용 실제 화면
+robots.txt, sitemap.xml
 haru.json           GenRank API 응답을 앱에 필요한 만큼만 가공한 데이터 (약 700KB)
 scripts/
   fetch_seoul.py    GenRank API v2에서 서울 200개 질문 결과 받기
   build_data.py     받은 원본을 haru.json으로 가공
+  build_pages.py    haru.json으로 구 페이지·sitemap.xml 만들기
+  build_og.js       공유 그림 만들기 (Playwright)
+  refresh.py        새 주 측정이 나왔으면 위 과정을 다시 실행
 design/icons/       시간대 아이콘 원본 SVG (Figma)
 ```
 
@@ -103,6 +154,7 @@ design/icons/       시간대 아이콘 원본 SVG (Figma)
 - 효과음은 WebAudio로 즉석에서 만듭니다. 오른쪽 위 버튼으로 끌 수 있습니다.
 - 회의록 이미지는 canvas로 직접 그려 PNG로 저장합니다.
 - 움직임 줄이기 설정을 켠 기기에서는 애니메이션을 멈춥니다.
+- 화면 크기에 맞춰 배치를 바꿉니다. 360px 이하 좁은 화면에서는 버튼과 글자를 줄이고 회의록 버튼을 한 줄씩 놓습니다. 760px 이상 넓은 화면에서는 후보 카드를 두 줄로 놓습니다(`style.css` 끝의 `@media` 규칙).
 - GenRank API는 브라우저에서 직접 부를 수 없어서(CORS), 데이터를 미리 받아 `haru.json`으로 넣어 두었습니다. 앱은 실행 중에 API 키를 쓰지 않습니다.
 
 ## 직접 실행하기
@@ -118,6 +170,8 @@ python3 -m http.server 8000
 ```bash
 GENRANK_API_KEY=발급받은_키 python3 scripts/fetch_seoul.py
 python3 scripts/build_data.py
+python3 scripts/build_pages.py
+python3 -m http.server 8765 & node scripts/build_og.js   # 공유 그림
 ```
 
 - 원본 응답은 `data/` 폴더에 저장되며 저장소에는 올리지 않습니다.
