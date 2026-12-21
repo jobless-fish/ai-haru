@@ -3,7 +3,8 @@
 > AI 여섯 곳이 서로 상의 없이 짜 주는 서울 하루.
 > 진행자 마이크 **삑이**와 함께 동네를 뽑고, 담당 AI를 정하고, 하루를 한 칸씩 열어 보는 놀이입니다.
 
-- **바로 해 보기:** (배포 주소)
+- **바로 해 보기:** https://jobless-fish.github.io/ai-haru/
+- **소스 코드:** https://github.com/jobless-fish/ai-haru
 - **출처:** [GenRank.com](https://www.genrank.com) 지역 지수 (2026-12-20 주 측정)
 
 GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
