@@ -690,7 +690,7 @@ function showCard() {
   setTimeout(confetti, 250); setTimeout(ding, 250);
   const gu = guName(st.r), hoods = [...new Set(stops().map(s => s.h).filter(Boolean))], V = verdict();
   $('msg').textContent = '';
-  host('h-card', 'clap', V.picks ? `회의 끝! 이름 가리고 골랐더니 당신은 <b>${esc(V.team)}</b>. ${V.max > 1 ? `${V.picks}번 중 ${V.max}번이 그 AI의 1순위였어요.` : '고를 때마다 다른 AI의 1순위였어요. 한 AI만 믿지 않는 타입!'}` : '회의 끝! 오늘은 하루 종일 자유시간이에요.');
+  host('h-card', 'clap', V.picks ? `회의 끝! 이름 가리고 골랐더니 당신은 <b>${esc(V.team)}</b>. ${V.max > 1 ? `${V.picks}번 중 ${V.max}번이 ${V.team.includes('·') ? '두 AI 각각' : '그 AI'}의 1순위였어요.` : '고를 때마다 다른 AI의 1순위였어요. 한 AI만 믿지 않는 타입!'}` : '회의 끝! 오늘은 하루 종일 자유시간이에요.');
   $('poster').innerHTML = `<header><h3>AI가 짜준 나의 하루</h3><div class="stk">${SLOTS.map((_, i) => sic(i)).join('')}</div><p>서울 ${esc(gu)} · 싸움 지수 ${FIGHT[st.r]} ${esc(TIER(FIGHT[st.r]))}</p><p class="style">블라인드로 골랐더니 ${esc(V.team)} · ${esc(V.style)}</p></header>` +
     st.plan.s.map((s, i) => { const c = chosen(i);
       return `<div class="prow"><b>${sic(i)}${SLOTS[i].t}</b><div><strong>${c ? esc(c.name) : '자유시간'}</strong><small>${s.leaf ? esc(LEAF[s.leaf]) + ' · ' : ''}${c ? esc(c.ais.map(k => AI[k]).join('·')) + ' 1순위' : '추천 없음'}${c && c.h ? ' · ' + esc(c.h) : ''}</small></div></div>`; }).join('') +
