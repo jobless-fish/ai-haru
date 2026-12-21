@@ -1,0 +1,20 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g>
+<g>
+<path d="M47 35C33 25 55 23 44 12" stroke-width="7" stroke-linecap="round" stroke="#202B43"/>
+<path d="M72 35C60 27 81 21 73 12" stroke-width="7" stroke-linecap="round" stroke="#202B43"/>
+</g>
+<g>
+<path d="M14 103H108C105 113 89 117 61 117C33 117 17 113 14 103Z" fill="#FFF1D5" stroke-width="7" stroke-linejoin="round" stroke="#202B43"/>
+</g>
+<g>
+<path d="M91 54H102C122 54 123 82 105 89L91 93V54ZM96 66V79L102 77C108 75 108 66 102 66H96Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F7953D" stroke-width="7" stroke-linejoin="round" stroke="#202B43"/>
+</g>
+<g>
+<path d="M25 55H97L92 85C90 101 79 107 61 107C43 107 32 101 30 85L25 55Z" fill="#F7953D" stroke-width="7" stroke-linejoin="round" stroke="#202B43"/>
+<path d="M41 75L43 85C44 90 47 92 51 93" stroke-width="7" stroke-linecap="round" stroke="#FFF1D5"/>
+<path d="M61 66C80.8823 66 97 60.6274 97 54C97 47.3726 80.8823 42 61 42C41.1177 42 25 47.3726 25 54C25 60.6274 41.1177 66 61 66Z" fill="#FFF1D5" stroke-width="7" stroke="#202B43"/>
+<path d="M45 55C53 51 69 51 77 55" stroke-width="5" stroke-linecap="round" stroke="#202B43"/>
+</g>
+</g>
+</svg>
