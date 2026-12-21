@@ -153,6 +153,22 @@ function duoPlan(d) {
   const reg = D.data[d.slug] || {};
   return { ch: SLOTS.map(() => null), s: SLOTS.map((S, i) => { const l = S.l[d.leafIdx[i]]; return { leaf: l && reg[l] ? l : null, ord: shuffle(AIK) }; }) };
 }
+/* 하루 카드는 GenRank API 응답으로 만든다(js/api.js). haru.json에는 동네 룰렛용 요약(AI별 순위 4곳)만 있다. */
+const FULL = new Set(), APIFAIL = new Set();
+async function hydrate(slug, leaves) {
+  const reg = D.regions.find(r => r.s === slug), need = leaves.filter(l => l && !FULL.has(slug + '|' + l));
+  if (!reg || !need.length) return;
+  const R = await GenRankAPI.loadDay(reg, need);
+  for (const [l, q] of Object.entries(R.data)) { D.data[slug][l] = q; FULL.add(slug + '|' + l); APIFAIL.delete(slug + '|' + l); }
+  for (const l of R.fail) APIFAIL.add(slug + '|' + l);
+}
+async function startDay(btn) {
+  if (busy) return;
+  busy = true; const b = $(btn), old = b.querySelector('span').textContent;
+  b.disabled = true; lab(btn, 'GenRank API 응답 받는 중…');
+  try { await hydrate(st.r, st.plan.s.map(s => s.leaf)); } finally { b.disabled = false; lab(btn, old); busy = false; }
+  st.i = 0; go('day');
+}
 /* 동선과 회의록에 쓰는 그 시간대의 가게: 혼자면 내 선택, 궁합 모드면 둘의 합의 */
 function dayPick(i) { return st.duo ? HaruDuo.agree(partner(i), chosen(i)).pick : chosen(i); }
 function duoLink() {
@@ -375,6 +391,7 @@ function reveal(i, fresh) {
     <div class="meta">${badge(c.ais[0])} 답변에서 · <a href="${esc(nv)}" rel="noopener">네이버 지도</a>${cit ? ` · 인용 출처 <a href="${esc(cit.u)}" rel="noopener">${esc(cit.d)}</a>` : ''}</div>
     ${st.duo ? duoLine(i) : ''}
     <div class="meta">이 데이터: ${grLink(st.r, st.plan.s[i].leaf)}</div>
+    <div class="meta api">${APIFAIL.has(st.r + '|' + st.plan.s[i].leaf) ? 'GenRank API 응답을 못 받아 가게 이름만 보여요. “다시 고르기”로 다시 받아요.' : `GenRank API <code>/questions/${esc(st.plan.s[i].leaf)}--${esc(st.r)}/results</code> 응답에서 만든 카드 · ${GenRankAPI.source === 'live' ? '방금 실시간으로 받음' : '매주 받은 응답 사본'}`}</div>
   </div>`;
   if (fresh && JM === 'clap') confetti();
 }
@@ -555,18 +572,19 @@ async function boot() {
         lab('b-start', '친구와 궁합 보기');
       } else host('h-start', 'sweat', '궁합 링크가 중간에 잘린 것 같아요. 친구에게 다시 보내 달라고 하거나, 혼자 먼저 시작해 봐요!');
     } }
+  if (st.plan && st.r) await hydrate(st.r, st.plan.s.map(s => s.leaf));  // 새로고침해도 카드는 API 응답으로
   go(st.scene);
   REEL = await makeReel();
   if (REEL && st.r) REEL.set(st.r);
 }
 
-$('b-start').addEventListener('click', () => { pop(); if (st.duo && st.plan && st.r === st.duo.slug) { st.i = 0; go('day'); } else go('region'); });
+$('b-start').addEventListener('click', () => { pop(); if (st.duo && st.plan && st.r === st.duo.slug) startDay('b-start'); else go('region'); });
 const sndLabel = () => { lab('snd', MUTE ? '소리 끔' : '소리 켬', MUTE ? 'off' : 'on'); $('snd').setAttribute('aria-pressed', MUTE ? 'false' : 'true'); };
 sndLabel();
 $('snd').addEventListener('click', () => { MUTE = !MUTE; try { localStorage.setItem('haru-mute', MUTE ? '1' : '0'); } catch {} sndLabel(); pop(); });
 $('b-spin').addEventListener('click', spin);
 const freshPlan = () => { if (st.duo && st.duo.slug !== st.r) st.duo = null; return st.duo ? duoPlan(st.duo) : newPlan(st.r); };
-$('b-region-ok').addEventListener('click', () => { st.plan = freshPlan(); st.i = 0; go('day'); });
+$('b-region-ok').addEventListener('click', () => { if (busy) return; st.plan = freshPlan(); startDay('b-region-ok'); });
 $('tiles').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t && !busy) chooseRegion(t.dataset.s); });
 $('q').addEventListener('input', e => {
   const v = norm(e.target.value); if (!v || busy) return;
@@ -591,7 +609,7 @@ $('b-copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(cardText()); $('msg').textContent = '복사했어요. 단톡방에 붙여 넣어 보세요!'; }
   catch { $('msg').textContent = '여기서는 복사가 막혀 있어요.'; }
 });
-$('b-again').addEventListener('click', () => { st.plan = freshPlan(); st.i = 0; go('day'); });
+$('b-again').addEventListener('click', () => { if (busy) return; st.plan = freshPlan(); startDay('b-again'); });
 $('b-other').addEventListener('click', () => { st.r = null; st.plan = null; st.i = 0; st.duo = null; go('region'); });
 $('b-duo').addEventListener('click', async () => {
   const url = duoLink(), gu = guName(st.r);

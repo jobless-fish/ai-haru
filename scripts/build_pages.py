@@ -306,7 +306,7 @@ def insight(D):
 
 
 def main():
-    D = json.load(open(os.path.join(ROOT, 'haru.json'), encoding='utf-8'))
+    D = json.load(open(os.path.join(ROOT, 'data', 'haru_full.json'), encoding='utf-8'))  # scripts/build_data.py가 만든 전체 가공본
     regs = [r for r in D['regions'] if D['data'].get(r['s'])]
     F = {r['s']: fight(D['data'][r['s']]) for r in regs}
     meta = {}

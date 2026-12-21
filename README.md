@@ -27,21 +27,33 @@ python3 -m http.server 8000
 
 브라우저에서 `http://localhost:8000`을 엽니다. 데이터를 새로 받으려면 `GENRANK_API_KEY=키 python3 scripts/fetch_seoul.py && python3 scripts/build_data.py && python3 scripts/build_pages.py`를 실행합니다.
 
-**쓰는 GenRank.com API** (`https://www.genrank.com/api/v2`, Bearer 키)
+**화면 카드는 브라우저가 GenRank API 응답으로 만듭니다** ([`js/api.js`](js/api.js))
 
-| 경로 | 쓰는 곳 | 코드 |
-|---|---|---|
-| `GET /regions?language=ko` | 서울 25개 구, 동네 별칭, 업종 공개 여부 | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) |
-| `GET /questions/{업종}--{구}/results?language=ko` (200개 질문) | 질문 원문, AI 6곳의 추천 순위·답변 문장·인용 출처, 측정 주 | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) |
-| 같은 경로의 `meta.week_start` | 매주 새 측정이 나왔는지 확인 → 나왔으면 전부 다시 받기 | [`scripts/refresh.py`](scripts/refresh.py), [매주 자동 실행](.github/workflows/refresh.yml) |
+동네를 고르면 브라우저가 그 구의 시간대별 질문 5개를 `GET /api/v2/questions/{업종}--{구}/results?language=ko`로 받아, 응답의 `responses[]`에서 AI마다 `entities`(순위) 1순위·`response_text` 속 그 가게 문장·`citations` 출처·동네를 그 자리에서 뽑아 후보 카드를 만듭니다. 카드마다 "GenRank API `/questions/…/results` 응답에서 만든 카드"라고 받은 경로를 적어 둡니다.
 
-```python
-# scripts/fetch_seoul.py: API 응답을 그대로 받아 data/raw/에 저장
-req = urllib.request.Request(API + path, headers={'Authorization': f'Bearer {KEY}'})
-open(out, 'wb').write(get(f'/questions/{leaf}--{slug}/results?language=ko'))
+```js
+// js/api.js (줄여 옮김)
+async function results(qslug) {
+  if (LIVE) try { return await get(`${LIVE}/questions/${qslug}/results?language=ko`); } catch {}   // 1) 실시간 중계
+  return await get(`api/v2/questions/${qslug}/results.json`);                                       // 2) 매주 받은 응답 사본
+}
+function toQuestion(resp, reg) {                       // 응답 → 카드
+  for (const r of resp.responses) {
+    const e = r.entities.sort((x, y) => x.rank - y.rank).map(x => x.name);
+    a[r.model_id] = { s: r.status, e: e.slice(0, 4), q: quote(r.response_text, e[0]),
+                      c: r.citations.slice(0, 2), h: hood(e[0], r.response_text, reg) };
+  }
+  return { q: resp.question.text, w: resp.week_start, a };
+}
 ```
 
-API 응답 → [`scripts/build_data.py`](scripts/build_data.py)가 AI별 1순위·답변 문장·출처만 추려 `haru.json`으로 → [`js/app.js`](js/app.js)의 `opts()`가 시간대마다 AI 6곳의 1순위를 후보 카드로 묶습니다. GenRank API는 브라우저에서 직접 부를 수 없고(CORS) 키를 화면에 둘 수 없어서, 응답을 저장해 두고 매주 갱신합니다.
+| GenRank API v2 경로 | 쓰는 곳 | 코드 |
+|---|---|---|
+| `GET /questions/{업종}--{구}/results?language=ko` | **하루 카드 전부** (질문 원문, AI 6곳 순위·답변 문장·인용 출처·측정 주) | 브라우저 [`js/api.js`](js/api.js) `results()`·`toQuestion()` → [`js/app.js`](js/app.js) `hydrate()`·`opts()` |
+| `GET /regions?language=ko` | 서울 25개 구, 동네 별칭, 사이트에 공개된 업종 | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) |
+| 결과 응답의 `meta.week_start` | 매주 새 측정이 나왔는지 확인 → 나왔으면 200개 질문을 다시 받음 | [`scripts/refresh.py`](scripts/refresh.py), [매주 자동 실행](.github/workflows/refresh.yml) |
+
+**응답을 받는 곳:** GenRank API는 다른 사이트의 브라우저 호출(CORS)을 막고, 키를 웹 페이지에 넣을 수도 없습니다. 그래서 ① 키를 숨긴 채 GET만 그대로 중계하는 [`proxy/worker.js`](proxy/worker.js)(Cloudflare Workers, 1시간 캐시) 주소가 `index.html`의 `<meta name="genrank-api">`에 있으면 실시간으로 부르고, ② 없거나 실패하면 GitHub Actions가 매주 같은 API를 불러 **같은 경로·같은 응답 모양**으로 둔 사본 [`api/v2/questions/{질문}/results.json`](api/v2/questions/places-cafes--seoul-songpa/results.json)을 받습니다. 사본에는 GenRank 약관(지수 전체 재배포는 서면 허가 필요)에 맞춰 앱이 쓰는 필드만 남깁니다: AI별 순위 4곳, 출처 2개, 답변 원문 중 1순위 가게가 나오는 줄과 그 뒤 3줄. `haru.json`(약 200KB)에는 동네 룰렛의 싸움 지수를 계산할 AI별 순위 요약만 있습니다. 브라우저 가공(`js/api.js`)과 파이썬 가공(`scripts/build_data.py`, 구 페이지용)은 같은 규칙이고, 1,200개 답변 전부에서 결과가 같은지 확인했습니다.
 
 **빈 결과·느린 응답·오류 처리:** [`js/load.js`](js/load.js) (아래는 핵심 줄만 줄여 옮긴 것)
 
@@ -205,15 +217,18 @@ index.html          화면 뼈대 (빌드 없음)
 style.css           디자인
 js/load.js          데이터 불러오기와 상태 화면: 느린 응답·오류·빈 결과 안내, 다시 시도
 js/app.js           게임 진행: 동네 룰렛 → 블라인드 고르기 → 동선 → 회의록
+js/api.js           GenRank API 응답(질문 결과)을 받아 하루 카드로 만들기: 실시간 중계 → 응답 사본 순서
 js/duo.js           단톡방 궁합 모드: 선택을 링크에 담기·풀기, 궁합 점수, 합의된 하루 규칙
 gu/<구>/index.html  구마다 따로 열리는 비교 페이지 25개 (scripts/build_pages.py가 만듦)
 og/                 공유 그림 26장 (scripts/build_og.js가 만듦)
 docs/               README용 실제 화면
 robots.txt, sitemap.xml
-haru.json           GenRank API 응답을 앱에 필요한 만큼만 가공한 데이터 (약 700KB)
+haru.json           동네 룰렛용 요약: 구별·업종별 AI 순위 (약 200KB)
+api/v2/questions/   GenRank API 질문 결과 응답 사본 200개 (매주 Actions가 받아 앱이 쓰는 필드만 남김)
+proxy/worker.js     GenRank API 실시간 중계 (Cloudflare Workers, 키는 비밀 변수)
 scripts/
   fetch_seoul.py    GenRank API v2에서 서울 200개 질문 결과 받기
-  build_data.py     받은 원본을 haru.json으로 가공
+  build_data.py     받은 원본으로 haru.json(요약)·api/v2/(응답 사본) 만들기
   build_pages.py    haru.json으로 구 페이지·sitemap.xml 만들기
   build_og.js       공유 그림 만들기 (Playwright)
   refresh.py        새 주 측정이 나왔으면 위 과정을 다시 실행
@@ -226,7 +241,7 @@ design/icons/       시간대 아이콘 원본 SVG (Figma)
 - 회의록 이미지는 canvas로 직접 그려 PNG로 저장합니다.
 - 움직임 줄이기 설정을 켠 기기에서는 애니메이션을 멈춥니다.
 - 화면 크기에 맞춰 배치를 바꿉니다. 360px 이하 좁은 화면에서는 버튼과 글자를 줄이고 회의록 버튼을 한 줄씩 놓습니다. 760px 이상 넓은 화면에서는 후보 카드를 두 줄로 놓습니다(`style.css` 끝의 `@media` 규칙).
-- GenRank API는 브라우저에서 직접 부를 수 없어서(CORS), 데이터를 미리 받아 `haru.json`으로 넣어 두었습니다. 앱은 실행 중에 API 키를 쓰지 않습니다.
+- GenRank API는 브라우저에서 직접 부를 수 없어서(CORS), 브라우저는 키를 숨긴 중계(`proxy/worker.js`)나 매주 받은 응답 사본(`api/v2/`)에서 API 응답을 받아 카드를 만듭니다. 페이지 코드에는 API 키가 없습니다.
 
 ## 직접 실행하기
 
@@ -266,5 +281,5 @@ python3 -m http.server 8765 & node scripts/build_og.js   # 공유 그림
 ## 출처와 이용 조건
 
 - 데이터 출처: [GenRank.com](https://www.genrank.com). 앱의 시작 화면, 회의록 카드, "이 데이터는 어디서 왔나요"에 출처를 표기합니다.
-- 이 저장소의 `haru.json`은 놀이에 필요한 항목만 가공한 것이며, GenRank 지수를 그대로 다시 배포하는 용도가 아닙니다.
+- 이 저장소의 `haru.json`과 `api/v2/` 사본은 놀이에 필요한 항목만 남긴 것이며, GenRank 지수를 그대로 다시 배포하는 용도가 아닙니다.
 - 폰트: Do Hyeon, Noto Sans KR (Google Fonts, SIL Open Font License).
