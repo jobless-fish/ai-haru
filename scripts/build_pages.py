@@ -224,9 +224,11 @@ def main():
     json.dump(meta, open(os.path.join(ROOT, 'og', 'regions.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     # index.html 의 구 링크 목록
     p = os.path.join(ROOT, 'index.html'); s = open(p, encoding='utf-8').read()
-    links = ''.join(f'<li><a href="gu/{r["s"]}/">{e(r["n"])} <span>{F[r["s"]]}</span></a></li>'
+    links = ''.join(f'<li><a href="gu/{r["s"]}/">{e(r["n"])} <span>{F[r["s"]]}</span></a> <a class="gr" href="{gr_url(r["s"])}" rel="noopener">GenRank</a></li>'
                     for r in sorted(regs, key=lambda r: -F[r['s']]))
     s = re.sub(r'<!-- gu-links -->.*?<!-- /gu-links -->', f'<!-- gu-links --><ul class="gulist">{links}</ul><!-- /gu-links -->', s, flags=re.S)
+    w = next(iter(next(iter(D['data'].values())).values()))['w']  # 측정 주를 첫 HTML에 바로 적기
+    s = re.sub(r'<span id="wk">[^<]*</span>', f'<span id="wk">GenRank는 매주 측정 · 이 데이터는 {w} 주 측정분</span>', s)
     open(p, 'w', encoding='utf-8').write(s)
     # sitemap
     today = datetime.date.today().isoformat()

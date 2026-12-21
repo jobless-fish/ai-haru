@@ -10,6 +10,56 @@
 
 GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
 
+## 한눈에 보기
+
+**직접 실행하기** (빌드 없음, 저장소 폴더에서)
+
+```bash
+python3 -m http.server 8000
+```
+
+브라우저에서 `http://localhost:8000`을 엽니다. 데이터를 새로 받으려면 `GENRANK_API_KEY=키 python3 scripts/fetch_seoul.py && python3 scripts/build_data.py && python3 scripts/build_pages.py`를 실행합니다.
+
+**쓰는 GenRank.com API** (`https://www.genrank.com/api/v2`, Bearer 키)
+
+| 경로 | 쓰는 곳 | 코드 |
+|---|---|---|
+| `GET /regions?language=ko` | 서울 25개 구, 동네 별칭, 업종 공개 여부 | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) |
+| `GET /questions/{업종}--{구}/results?language=ko` (200개 질문) | 질문 원문, AI 6곳의 추천 순위·답변 문장·인용 출처, 측정 주 | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) |
+| 같은 경로의 `meta.week_start` | 매주 새 측정이 나왔는지 확인 → 나왔으면 전부 다시 받기 | [`scripts/refresh.py`](scripts/refresh.py), [매주 자동 실행](.github/workflows/refresh.yml) |
+
+```python
+# scripts/fetch_seoul.py: API 응답을 그대로 받아 data/raw/에 저장
+req = urllib.request.Request(API + path, headers={'Authorization': f'Bearer {KEY}'})
+open(out, 'wb').write(get(f'/questions/{leaf}--{slug}/results?language=ko'))
+```
+
+API 응답 → [`scripts/build_data.py`](scripts/build_data.py)가 AI별 1순위·답변 문장·출처만 추려 `haru.json`으로 → [`js/app.js`](js/app.js)의 `opts()`가 시간대마다 AI 6곳의 1순위를 후보 카드로 묶습니다. GenRank API는 브라우저에서 직접 부를 수 없고(CORS) 키를 화면에 둘 수 없어서, 응답을 저장해 두고 매주 갱신합니다.
+
+**빈 결과·느린 응답·오류 처리:** [`js/load.js`](js/load.js) (아래는 핵심 줄만 줄여 옮긴 것)
+
+```js
+const SLOW_MS = 6000, TIMEOUT_MS = 30000;          // 6초 넘으면 "조금 느리네요…", 30초면 중단
+const slow = setTimeout(() => show('slow'), SLOW_MS);
+if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { kind: 'http' });   // 404 등
+try { return JSON.parse(text); } catch { throw ... { kind: 'broken' } }            // 깨진 데이터
+if (isEmpty(d)) throw ... { kind: 'empty' };                                        // 빈 결과
+catch (e) { show(kind, true) }   // 이유별 안내 + [다시 시도] 버튼
+```
+
+시간대 하나에 AI 답변이 없으면 그 칸은 "자유시간"으로 보여 줍니다(`js/app.js`의 `showDay()`).
+
+**실제로 해 본 결과** (송파구, 2026-12-20 주 데이터, 게임 화면이 만든 그대로)
+
+- 고른 가게: 10:00 트레스드 → 12:30 본디 → 15:00 CHOP헤어 잠실점 → 18:00 블리 필라테스 → 20:30 송파스터디독서실
+- 완성된 동선: 잠실 → 송파 (이동 1번, 나머지는 같은 동네)
+- 회의록: "블라인드로 골랐더니 **Claude파** · 우기는 AI 편드는 모험가" (우기기 편들기 3번)
+- 화면: [후보 카드](docs/shot-2-blind.png) · [고른 뒤 공개](docs/shot-3-reveal.png) · [동선](docs/shot-4-route.png) · [회의록](docs/shot-5-card.png)
+
+**GenRank.com으로 가는 링크:** 고른 가게마다 그 구·업종 순위 `genrank.com/ko-kr/c/{업종}/r/{구}`, 동네 룰렛과 회의록은 구 페이지 `genrank.com/ko-kr/r/{구}`. 구마다 따로 열리는 비교 페이지 25개: [`gu/{구}/`](https://jobless-fish.github.io/ai-haru/gu/seoul-songpa/).
+
+**측정 주기:** GenRank.com은 매주 측정합니다. 지금 데이터는 2026-12-20 주 측정분이고, 이 날짜는 시작 화면·회의록·구 페이지에 표시합니다. 매주 월요일 자동으로 새 측정을 확인합니다.
+
 ---
 
 ## 누가, 언제 여나요

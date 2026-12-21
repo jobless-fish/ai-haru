@@ -203,3 +203,4 @@ details.gus summary{cursor:pointer}
   .lead{font-size:19px}
 }
 #s-start{gap:14px}
+.gulist .gr{background:none;color:inherit;font-weight:400;text-decoration:underline;padding:4px 2px}
