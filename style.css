@@ -212,3 +212,11 @@ details.gus summary{cursor:pointer}
 .exday b{font:400 17px/1 "Do Hyeon",sans-serif;margin-right:6px}
 .exday small{color:#4a4c55}
 .why a{color:inherit;font-weight:700}
+/* 단톡방 궁합 모드 */
+.duo-hint{display:inline-block;margin-top:4px;color:#c2185b}
+.duo-line{margin:0;padding:8px 12px;border-radius:12px;background:#fff;border:2.5px dashed #c2185b;font-size:16px;font-weight:700}
+.duo-line.same{background:#ffe3ef;border-style:solid}
+.duo-score{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px}
+.duo-score b{font:400 64px/1 "Do Hyeon",sans-serif;color:#c2185b}
+.duo-score span{font:400 24px/1 "Do Hyeon",sans-serif}
+.duo-score em{font:400 22px/1.1 "Do Hyeon",sans-serif;font-style:normal;margin-left:6px;padding:4px 10px;border-radius:999px;background:#16171c;color:#fff}

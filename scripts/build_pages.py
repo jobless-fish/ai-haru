@@ -342,7 +342,11 @@ def main():
            f'<li>혼자 우기기 1등: {e(I["solo"][0])}, 1순위의 {I["solo"][1]}%를 다른 AI는 순위에도 안 올렸어요</li></ul>'
            f'<h3>이렇게 끝나요: 송파구 다수결 하루 (예시)</h3><ol class="exday">{rows}</ol>'
            f'<p>동선 {e(" → ".join(hoods)) if hoods else "동네 미상"} · 다 고르면 “블라인드로 골랐더니 당신은 ○○파” 회의록이 나와요. '
-           f'<a href="gu/seoul-songpa/">송파구 전체 비교</a></p></section>')
+           f'<a href="gu/seoul-songpa/">송파구 전체 비교</a></p>'
+           f'<h3>단톡방 궁합 모드</h3><p>다 고른 뒤 <b>“단톡방에 궁합 링크 보내기”</b>를 누르면 내 선택이 담긴 링크가 나와요(서버 없이 주소에만 담아요). '
+           f'친구가 열면 같은 동네·같은 후보 카드로 블라인드로 고르고, 고를 때마다 “친구도 같은 곳!”인지 바로 보여요. '
+           f'끝나면 <b>궁합 점수</b>, “나는 ○○파, 친구는 ○○파”, 그리고 같은 곳은 그대로·갈린 곳은 AI 다수결로 합친 <b>합의된 하루</b>가 나와요. '
+           f'AI끼리도 {I["diff"]}%는 의견이 다 갈리는데, 둘은 얼마나 맞을까요?</p></section>')
     s = re.sub(r'<!-- why -->.*?<!-- /why -->', f'<!-- why -->{why}<!-- /why -->', s, flags=re.S)
     json.dump(I, open(os.path.join(ROOT, 'og', 'insight.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     s = re.sub(r'<span id="wk">[^<]*</span>', f'<span id="wk">GenRank는 매주 측정 · 이 데이터는 {w} 주 측정분</span>', s)
