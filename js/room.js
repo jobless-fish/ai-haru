@@ -115,12 +115,20 @@ let drag = null; cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, 
 cv.onpointermove = e => { if (!drag) return; const d = e.clientX - drag.x; drag.m = Math.max(drag.m, Math.hypot(d, e.clientY - drag.y)); if (!sel) yawT = Math.min(1.25, Math.max(.32, drag.yaw + d * .004)); };
 cv.onpointercancel = () => { drag = null; };
 cv.onpointerup = e => { const m = drag?.m; drag = null; if (!(m <= 8)) return; const rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = rc.intersectObjects(Object.values(live), true)[0]; onPick(h ? h.object.userData.k : null); };
+/* 곧 바뀔 추천에 꼬이는 파리 */
+const swarm = {};
+function flies(ids) {
+  for (const id in swarm) if (!ids.has(id)) { swarm[id].parent.remove(swarm[id]); delete swarm[id]; }
+  for (const id of ids) if (!swarm[id]) { const o = OBJ[id], g = new T.Group(); for (let i = 0; i < 3; i++) { const f = G(sph(.1, '#17181c', [0, 0, 0], [1.3, .9, .9]), sph(.1, '#ffffff', [-.04, .09, .09], [1.1, .3, .75]), sph(.1, '#ffffff', [-.04, .09, -.09], [1.1, .3, .75])); f.traverse(m => { m.castShadow = false; }); g.add(f); } const [x, y, z] = o.pin, c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0); g.position.set(o.at[0] + x * c + z * s, o.at[1] + y, o.at[2] - x * s + z * c); (o.on || world).add(g); swarm[id] = g; }
+}
+function buzz(t) { let n = 0; for (const id in swarm) { n++; swarm[id].children.forEach((f, i) => { const a = t * (2.3 + i * .55) + i * 2.1 + n, r = .62 + .1 * Math.sin(t * 3.1 + i * 2); f.position.set(Math.cos(a) * r, .02 + Math.sin(t * 4.3 + i * 1.7 + n) * .28, Math.sin(a) * r); f.rotation.y = -a - Math.PI / 2; }); } }
 const back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; let lt = 0;
 function draw(ms) {
   const t = ms / 1000, dt = Math.min(.05, t - lt); lt = t; const e = reduce ? 1 : 1 - Math.exp(-dt * 7);
   yaw += (yawT - yaw) * e; for (const a in vis) vis[a] += (view[a] - vis[a]) * e;
   S.background.lerp(target.bg, e * .8); for (const c of ['wall', 'wall2', 'floor', 'rug']) M[c].color.lerp(target[c], e * .8);
   for (const k in live) { const g = live[k], p = g.userData.pop; if (!p) continue; p.t += dt; const u = Math.min(1, Math.max(0, p.t / .5)); g.scale.setScalar(Math.max(.001, back(u))); g.position.y = p.y + (1 - u) ** 2 * 1.2; if (u === 1) { g.userData.pop = null; g.scale.setScalar(1); } }
+  buzz(reduce ? 1 : t);
   if (!reduce) {
     const u = k => live[k]?.userData || {}; if (u('cat').tail) u('cat').tail.rotation.z = .4 + Math.sin(t * 2) * .25;
     if (u('person').head) { u('person').head.rotation.y = Math.sin(t * .6) * .35; u('person').arm.rotation.z = .14 + Math.max(0, Math.sin(t * .5) - .8) * 9; }
@@ -134,5 +142,5 @@ function draw(ms) {
 const loop = ms => { draw(ms); requestAnimationFrame(loop); };
 /* 결과 카드에 넣을 방 그림: 화면 크기와 상관없이 방만 잘라 준다 */
 function snapshot() { Object.assign(vis, view); yaw = yawT; for (const k in live) if (live[k].userData.pop) live[k].userData.pop.t = 9; draw(lt * 1000); const c = document.createElement('canvas'), q = cv.height / innerHeight, h = 17.6 / base * q, w = 12.6 / base * q, { top, bottom, left } = box0; c.width = w; c.height = h; c.getContext('2d').drawImage(cv, (innerWidth + left) / 2 * q - w / 2, (top + innerHeight - bottom) / 2 * q - h / 2, w, h, 0, 0, w, h); return c; }
-return { put, drop, theme, focus, layout, snapshot, el, start() { Object.assign(vis, view); requestAnimationFrame(loop); } };
+return { put, drop, flies, theme, focus, layout, snapshot, el, start() { Object.assign(vis, view); requestAnimationFrame(loop); } };
 }

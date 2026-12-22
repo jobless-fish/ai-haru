@@ -71,3 +71,26 @@ export function quote(resp, win, lang) {
 }
 /* 이 질문에서 1위로 꼽은 AI들 */
 export const firsts = (resp, win) => (resp.responses || []).filter(a => (a.entities || []).some(e => e.id === win.id && e.rank === 1)).map(a => aiName(a.model_id));
+
+/* ---------- 유통기한: AI 1위가 몇 주나 가나 ---------- */
+/* 주마다 1위 → 이어진 구간: [{id, name, from, n}] */
+export const spans = t => t.reduce((r, x) => { const l = r.at(-1); l && l.id === x.id ? l.n++ : r.push({ id: x.id, name: x.name, from: x.week, n: 1 }); return r; }, []);
+/* 어느 주(wk)에 본 유통기한. 그 주까지의 기록만 쓴다. 기록이 3주는 쌓여야 판단한다.
+ *   new  이번 주에 막 1위가 됨      → 일주일만 기다려 봐요 (방에서 파리가 꼬인다)
+ *   mid  2주째, 또는 자주 바뀌는 분야에서 아직 5주를 못 채움 → 한 주 더 봐요
+ *   ok   3주 이상 버팀              → 지금 정해도 돼요 */
+export function shelf(t, wk) {
+  const u = wk ? t.filter(x => x.week <= wk) : t; if (u.length < 3) return null;
+  const r = spans(u), age = r.at(-1).n, avg = u.length / r.length;
+  return { age, kinds: new Set(u.map(x => x.id)).size, spans: r, weeks: u.length, avg, avgText: r.length === 1 ? `${u.length}주 이상` : `${avg.toFixed(1).replace(/\.0$/, '')}주`, level: age === 1 ? 'new' : age >= 3 && (r.length < 5 || age >= 5) ? 'ok' : 'mid' };
+}
+/* 버틴 기간별로 다음 주에 바뀐 비율. 기록 첫 주는 언제부터 1위였는지 몰라 '막 1위'에서 뺀다 */
+export function odds(all) {
+  const c = { fresh: [0, 0], old: [0, 0], whole: 0, one: 0 };
+  for (const t of all) { const r = spans(t); r.forEach((x, k) => { const end = k < r.length - 1; if (k && end) { c.whole++; if (x.n === 1) c.one++; } for (let a = 1; a <= x.n; a++) { if (a === x.n && !end) break; const b = a >= 3 ? c.old : a === 1 && k ? c.fresh : null; if (b) { b[0]++; if (a === x.n) b[1]++; } } }); }
+  const p = ([n, x]) => n ? Math.round(100 * x / n) : 0; return { ...c, freshPct: p(c.fresh), oldPct: p(c.old) };
+}
+/* 화면·정적 페이지 공용 문구 */
+export const ADVICE = { new: '일주일만 기다려 봐요', mid: '급하지 않으면 한 주 더 봐요', ok: '지금 정해도 돼요' };
+/* 다음 측정이 이 방에 들어오는 날: 측정 주(일요일) 다음 월요일. 지났으면 돌아오는 월요일 */
+export function nextCheck(week, now = new Date()) { const d = new Date(week + 'T11:00:00Z'); do d.setUTCDate(d.getUTCDate() + (d.getUTCDay() === 1 ? 7 : 8)); while (d <= now); return d; }

@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "ai-haru-bot"
           git config user.email "ai-haru@users.noreply.github.com"
-          git add api room.json og sitemap.xml index.html
+          git add api expiry room.json og sitemap.xml index.html
           git commit -m "GenRank 새 주 측정 반영"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
