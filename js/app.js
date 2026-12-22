@@ -390,8 +390,8 @@ function reveal(i, fresh) {
     ${a.q ? `<q>${esc(a.q)}</q>` : ''}
     <div class="meta">${badge(c.ais[0])} 답변에서 · <a href="${esc(nv)}" rel="noopener">네이버 지도</a>${cit ? ` · 인용 출처 <a href="${esc(cit.u)}" rel="noopener">${esc(cit.d)}</a>` : ''}</div>
     ${st.duo ? duoLine(i) : ''}
-    <div class="meta">이 데이터: ${grLink(st.r, st.plan.s[i].leaf)}</div>
-    <div class="meta api">${APIFAIL.has(st.r + '|' + st.plan.s[i].leaf) ? 'GenRank API 응답을 못 받아 가게 이름만 보여요. “다시 고르기”로 다시 받아요.' : `GenRank API <code>/questions/${esc(st.plan.s[i].leaf)}--${esc(st.r)}/results</code> 응답에서 만든 카드 · ${GenRankAPI.source === 'live' ? '방금 실시간으로 받음' : '매주 받은 응답 사본'}`}</div>
+    <div class="meta">출처: GenRank.com · ${grLink(st.r, st.plan.s[i].leaf)}</div>
+    <div class="meta api">${APIFAIL.has(st.r + '|' + st.plan.s[i].leaf) ? 'GenRank API 응답을 못 받아 가게 이름만 보여요. “다시 고르기”로 다시 받아요.' : `GenRank.com API 응답 <code>${esc(GenRankAPI.endpoint(st.plan.s[i].leaf + '--' + st.r))}</code>에서 만든 카드 · ${GenRankAPI.source === 'live' ? '방금 실시간으로 받음' : '매주 받은 응답 사본'}`}</div>
   </div>`;
   if (fresh && JM === 'clap') confetti();
 }
@@ -479,7 +479,7 @@ function showCard() {
   $('poster').innerHTML = `<header><h3>AI가 짜준 나의 하루</h3><div class="stk">${SLOTS.map((_, i) => sic(i)).join('')}</div><p>서울 ${esc(gu)} · 싸움 지수 ${FIGHT[st.r]} ${esc(TIER(FIGHT[st.r]))}</p><p class="style">블라인드로 골랐더니 ${esc(V.team)} · ${esc(V.style)}</p></header>` +
     st.plan.s.map((s, i) => { const c = chosen(i);
       return `<div class="prow"><b>${sic(i)}${SLOTS[i].t}</b><div><strong>${c ? esc(c.name) : '자유시간'}</strong><small>${s.leaf ? esc(LEAF[s.leaf]) + ' · ' : ''}${c ? esc(c.ais.map(k => AI[k]).join('·')) + ' 1순위' : '추천 없음'}${c && c.h ? ' · ' + esc(c.h) : ''}</small></div></div>`; }).join('') +
-    `<footer><b>${hoods.length ? esc(hoods.join(' → ')) : '동선 미상'}</b><span>우기기 편들기 ${V.solo}번 · ${esc(wkText())} · 데이터 <a href="${esc(grUrl(st.r))}" rel="noopener">GenRank.com ${esc(gu)}</a></span></footer>`;
+    `<footer><b>${hoods.length ? esc(hoods.join(' → ')) : '동선 미상'}</b><span>우기기 편들기 ${V.solo}번 · ${esc(wkText())} · 출처: <a href="${esc(grUrl(st.r))}" rel="noopener">GenRank.com ${esc(gu)}</a></span></footer>`;
 }
 function showDuoCard(gu, hoods, V) {
   const R = duoResult(), s = R.sc;
@@ -488,18 +488,18 @@ function showDuoCard(gu, hoods, V) {
   $('poster').innerHTML = `<header><h3>우리 단톡방 AI 궁합</h3><div class="duo-score"><b>${s.pts}</b><span>점</span><em>${esc(s.label)}</em></div><p>서울 ${esc(gu)} · 같은 곳 ${s.same}/${s.both}칸 · 따라간 AI 닮은 정도 ${Math.round(s.cos * 100)}%</p><p class="style">나 ${esc(R.me)} · 친구 ${esc(R.fr)}</p></header>` +
     R.ag.map((g, i) => { const c = g.pick, m = R.mine[i], f = R.frs[i];
       return `<div class="prow"><b>${sic(i)}${SLOTS[i].t}</b><div><strong>${c ? esc(c.name) : '자유시간'}</strong><small>${esc(g.how)}${c && g.how !== '둘 다 고름' ? ` · 나 ${m ? esc(m.name) : '—'} / 친구 ${f ? esc(f.name) : '—'}` : c ? ' · ' + esc(c.ais.map(k => AI[k]).join('·')) + ' 1순위' : ''}</small></div></div>`; }).join('') +
-    `<footer><b>합의된 동선 ${hoods.length ? esc(hoods.join(' → ')) : '미상'}</b><span>${esc(wkText())} · 데이터 <a href="${esc(grUrl(st.r))}" rel="noopener">GenRank.com ${esc(gu)}</a></span></footer>`;
+    `<footer><b>합의된 동선 ${hoods.length ? esc(hoods.join(' → ')) : '미상'}</b><span>${esc(wkText())} · 출처: <a href="${esc(grUrl(st.r))}" rel="noopener">GenRank.com ${esc(gu)}</a></span></footer>`;
 }
 function cardText() {
   if (st.duo) {
     const R = duoResult(), s = R.sc;
     return `우리 단톡방 AI 궁합 ${s.pts}점 · ${s.label}\n서울 ${guName(st.r)} · 같은 곳 ${s.same}/${s.both}칸 · 나 ${R.me} / 친구 ${R.fr}\n합의된 하루\n` +
       R.ag.map((g, i) => `${SLOTS[i].t} ${SLOTS[i].n} — ${g.pick ? g.pick.name : '자유시간'} (${g.how})`).join('\n') +
-      `\n데이터: GenRank.com (${wkText()}) ${grUrl(st.r)}\n나도 해 보기: ${duoLink()}`;
+      `\n출처: GenRank.com (${wkText()}) ${grUrl(st.r)}\n나도 해 보기: ${duoLink()}`;
   }
   const V = verdict();
   return `AI가 짜준 나의 하루 · 서울 ${guName(st.r)} (싸움 지수 ${FIGHT[st.r]})\n블라인드로 골랐더니 ${V.team} · ${V.style}\n` + st.plan.s.map((s, i) => { const c = chosen(i);
-    return `${SLOTS[i].t} ${SLOTS[i].n} — ${c ? c.name + (c.h ? ' @' + c.h : '') + ` [${c.ais.map(k => AI[k]).join('·')}]` : '자유시간'}`; }).join('\n') + `\n우기기 편들기 ${V.solo}번\n데이터: GenRank.com (${wkText()}) ${grUrl(st.r)}\n같은 후보로 궁합 보기: ${duoLink()}`;
+    return `${SLOTS[i].t} ${SLOTS[i].n} — ${c ? c.name + (c.h ? ' @' + c.h : '') + ` [${c.ais.map(k => AI[k]).join('·')}]` : '자유시간'}`; }).join('\n') + `\n우기기 편들기 ${V.solo}번\n출처: GenRank.com (${wkText()}) ${grUrl(st.r)}\n같은 후보로 궁합 보기: ${duoLink()}`;
 }
 async function saveImg() {
   try {
@@ -526,7 +526,7 @@ async function saveImg() {
     x.fillStyle = '#fff'; x.font = '40px "Do Hyeon"'; x.fillText(hoods.length ? hoods.join(' → ') : '동선 미상', 44, 1060, 540);
     const mi = await new Promise(r => { const m = new Image(); m.onload = () => r(m); m.onerror = () => r(null); m.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MIC('clap').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="140" height="170" ')); });
     if (mi) x.drawImage(mi, 604, 978, 128, 155);
-    x.font = '26px "Noto Sans KR"'; x.fillText(R ? `같은 곳 ${R.sc.same}/${R.sc.both}칸 · 데이터 GenRank.com` : `우기기 편들기 ${V.solo}번 · 데이터 GenRank.com`, 44, 1104, 540);
+    x.font = '26px "Noto Sans KR"'; x.fillText(R ? `같은 곳 ${R.sc.same}/${R.sc.both}칸 · 출처: GenRank.com` : `우기기 편들기 ${V.solo}번 · 출처: GenRank.com`, 44, 1104, 540);
     x.font = '20px "Noto Sans KR"'; x.fillText(wkText(), 44, 1140, 540);
     const blob = await new Promise(r => c.toBlob(r, 'image/png')), name = `AI가짜준하루-${gu}${R ? '-궁합' : ''}.png`;
     const dl = window.claude?.use ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 3000))]) : undefined;

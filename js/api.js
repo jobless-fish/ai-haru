@@ -15,6 +15,10 @@
  *      앱이 쓰는 필드(순위 4곳, 출처 2개, 1순위 가게가 나오는 답변 줄)만 남긴다.
  */
 const GenRankAPI = (() => {
+  /* 카드 데이터의 원천: GenRank.com API v2. 이 주소를 부르는 코드는
+     proxy/worker.js(실시간 중계), scripts/fetch_seoul.py·scripts/refresh.py(매주 GitHub Actions)에 있다 */
+  const GENRANK_API = 'https://www.genrank.com/api/v2';
+  const endpoint = qslug => `${GENRANK_API}/questions/${qslug}/results?language=ko`;   // 카드마다 화면에 적는 원천 주소
   const LIVE = (document.querySelector('meta[name="genrank-api"]')?.content || '').replace(/\/$/, '');
   const COPY = 'api/v2';
   const TIMEOUT = 15000;
@@ -119,5 +123,5 @@ const GenRankAPI = (() => {
     return { data: out, fail, from: last };
   }
 
-  return { LIVE, results, toQuestion, loadDay, hood, quote, get source() { return last; } };
+  return { GENRANK_API, endpoint, LIVE, results, toQuestion, loadDay, hood, quote, get source() { return last; } };
 })();

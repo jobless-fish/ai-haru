@@ -11,6 +11,51 @@
 
 GenRank.com 개발·영상 공모전 2027 **개발 부문** 출품작입니다.
 
+## GenRank.com API 호출 (어디서 부르나)
+
+화면의 하루 카드는 모두 **GenRank.com API v2** `https://www.genrank.com/api/v2` 응답으로 만듭니다. 출처: GenRank.com
+
+| 호출 | 부르는 코드 | 언제 |
+|---|---|---|
+| `GET https://www.genrank.com/api/v2/regions?language=ko` | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) | 서울 25개 구·업종 목록 |
+| `GET https://www.genrank.com/api/v2/questions/{업종}--{구}/results?language=ko` (200개) | [`scripts/fetch_seoul.py`](scripts/fetch_seoul.py) | 매주 월요일 [GitHub Actions](.github/workflows/refresh.yml)가 API 키(저장소 비밀 변수)로 호출 |
+| 같은 경로, `meta.week_start`만 확인 | [`scripts/refresh.py`](scripts/refresh.py) `latest_week()` | 매주: 새 측정이 나왔으면 다시 받기 |
+| 같은 경로, 브라우저 요청을 키를 숨긴 채 중계 | [`proxy/worker.js`](proxy/worker.js) | 중계 주소를 넣으면 화면이 실시간 호출 |
+| 받은 응답 → 하루 카드 | [`js/api.js`](js/api.js) `results()`·`toQuestion()` | 동네를 고를 때마다 브라우저에서 |
+
+```python
+# scripts/fetch_seoul.py — GenRank.com API 호출 (핵심 줄만 줄여 옮김)
+API = 'https://www.genrank.com/api/v2'
+KEY = os.environ.get('GENRANK_API_KEY', '')          # 키는 저장소에 없음, GitHub 비밀 변수
+def get(path):
+    req = urllib.request.Request(API + path, headers={'Authorization': f'Bearer {KEY}'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+regions = get('/regions?language=ko')
+res = get(f'/questions/{leaf}--{slug}/results?language=ko')   # 서울 25개 구 × 업종 = 200개 질문
+```
+
+```python
+# scripts/refresh.py — 매주 새 측정 확인 (줄여 옮김)
+req = urllib.request.Request('https://www.genrank.com/api/v2/questions/places-cafes--seoul-gangnam/results?language=ko',
+                             headers={'Authorization': f'Bearer {KEY}'})
+week = json.load(urllib.request.urlopen(req))['meta']['week_start']
+```
+
+```js
+// proxy/worker.js — 브라우저 요청을 GenRank.com API로 중계 (GenRank API는 브라우저 직접 호출(CORS)을 막음)
+const up = await fetch(`https://www.genrank.com${url.pathname}?language=ko`,
+                       { headers: { Authorization: `Bearer ${env.GENRANK_API_KEY}` } });
+```
+
+```js
+// js/api.js — 받은 응답(responses[].entities·response_text·citations)으로 하루 카드 만들기
+const e = r.entities.sort((x, y) => x.rank - y.rank).map(x => x.name);
+a[r.model_id] = { e: e.slice(0, 4), q: quote(r.response_text, e[0]), c: r.citations.slice(0, 2), h: hood(e[0], r.response_text, reg) };
+```
+
+화면에도 카드마다 "GenRank.com API 응답 `https://www.genrank.com/api/v2/questions/…/results`에서 만든 카드"와 **출처: GenRank.com**을 적습니다.
+
 ## 한눈에 보기
 
 **왜 이름을 가리나 (만든 사람의 관점):** 서울 200개 질문을 AI 6곳에 똑같이 물었더니 41%는 1순위가 6곳 모두 달랐고, 셋 이상이 같은 곳을 꼽은 건 20%뿐이었습니다. 가장 자주 겹치는 ChatGPT·Gemini도 16%, Claude·네이버 AI 탭는 5%입니다. AI 추천은 정답이 아니라 의견이라서, 누가 말했는지 모른 채 가게만 보고 고르게 했습니다. 이 숫자는 `scripts/build_pages.py`의 `insight()`가 매주 데이터로 다시 계산해 시작 화면에 적습니다.
