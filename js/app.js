@@ -113,7 +113,7 @@ $('#week').oninput = e => setWeek(weeks()[+e.target.value]); $('#retry').onclick
 addEventListener('resize', fit);
 
 /* ---------- 장바구니: 내일 살 물건의 유통기한, 달력, 보내기 ---------- */
-let st; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(st); st = setTimeout(() => $('#toast').classList.remove('on'), 2800); };
+let st; const toast = t => { (document.querySelector('dialog[open]') || document.body).append($('#toast')); $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(st); st = setTimeout(() => $('#toast').classList.remove('on'), 2800); };
 const day = d => `${d.getMonth() + 1}월 ${d.getDate()}일`, link = ids => `${location.origin}${location.pathname}?cart=${ids.join(',')}`, latest = () => Object.values(W.ko).map(t => t.at(-1).week).sort().at(-1);
 const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 const event = ids => { const s = nextCheck(latest()), z = d => d.toISOString().replace(/[-:]|\.\d+/g, ''), e = new Date(+s + 18e5); return { s, from: z(s), to: z(e), title: `${list(ids.map(i => label(byId[i])))} 사기 전에 AI 추천 유통기한 확인`, url: link(ids) }; };
