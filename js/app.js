@@ -24,7 +24,7 @@ const shown = () => ITEMS.filter(({ id }) => at(id)).length, pct = n => Math.rou
 function lines() {
   const T = W[lang], ws = weeks(), out = [], last = wk === ws.at(-1), ch = wk ? changed(wk) : [];
   if (from !== null) out.push(`친구는 저랑 ${from}% 같대요. 당신은요? 가진 물건을 눌러 “나도 이거”를 골라 보세요.`);
-  if (last || !wk) out.push(lang === 'ko' ? '어서 오세요. 이 방 물건은 전부 AI가 1위라고 한 거예요. 아무거나 눌러 보세요.' : `여긴 ${LANG[lang].n} AI가 시킨 대로 산 방이에요. 한국 방이랑 뭐가 다른지 눌러 보세요.`);
+  if (last || !wk) out.push(lang === 'ko' ? '저는 랭커예요. AI가 1위라고 한 것만 사요. 아무거나 눌러 보세요.' : `여긴 ${LANG[lang].n} AI가 시킨 대로 산 방이에요. 한국 방이랑 뭐가 다른지 눌러 보세요.`);
   if (ch.length) { const i = ch[talk % ch.length], p = prevOf(i.id, wk), n = at(i.id); out.push(`${last ? '이번 주에' : '이 주에'} ${josa(label(i), '을', '를')} 바꿨어요. ${kor(p.name)} 말고 이제 ${kor(n.name)}! AI 1위가 바뀌었거든요.`); }
   else if (wk && ws.length > 1 && !last) out.push(wk === ws[0] ? '여기가 기록의 시작이에요. 막대를 오른쪽으로 밀면 제가 뭘 갈아치웠는지 보여요.' : '이 주엔 하나도 안 바꿨어요. AI 마음이 그대로였거든요.');
   if (last && ws.length > 3) {
@@ -104,13 +104,13 @@ $('#me').onclick = async () => {
   const ids = mineIds(); if (!ids.length) { if (sel) return toast('“나도 이거”를 누르면 비교가 시작돼요'); return toast('가진 물건을 누르고 “나도 이거”를 골라 보세요'); }
   close(); const p = pct(ids.length), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; x.fillStyle = LANG[lang].bg; x.fillRect(0, 0, 1080, 1350);
   if (room) { const im = room.snapshot(), h = 960, w = im.width * h / im.height; x.drawImage(im, 540 - w / 2, 262, w, h); }
-  const F = (w, s) => `${w} ${s}px "Pretendard Variable",Pretendard,sans-serif`; x.fillStyle = '#17181c'; x.font = F(900, 92); x.fillText('나는 AI 인간과', 64, 142); x.fillText(`${p}% 같은 사람`, 64, 246);
-  x.font = F(650, 32); x.fillText(`겹친 물건: ${ids.slice(0, 5).map(i => label(byId[i])).join(', ')}${ids.length > 5 ? ` 외 ${ids.length - 5}개` : ''}`, 64, 1246); x.fillText(`출처: GenRank.com · ${LANG[lang].n} AI 1위 ${shown()}개와 비교`, 64, 1294);
-  card = await new Promise(r => c.toBlob(r, 'image/png')); const im = $('#r-img'); if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(card); im.alt = `나는 AI 인간과 ${p}% 같은 사람. 겹친 물건 ${ids.length}개`; $('#result').showModal();
+  const F = (w, s) => `${w} ${s}px "Pretendard Variable",Pretendard,sans-serif`; x.fillStyle = '#17181c'; x.font = F(900, 92); x.fillText('나는 랭커와', 64, 142); x.fillText(`${p}% 같은 사람`, 64, 246);
+  x.font = F(650, 32); x.fillText(`겹친 물건: ${ids.slice(0, 5).map(i => label(byId[i])).join(', ')}${ids.length > 5 ? ` 외 ${ids.length - 5}개` : ''}`, 64, 1246); x.fillText(`출처: GenRank.com · 랭커는 AI 1위만 사는 사람 (${LANG[lang].n} ${shown()}개)`, 64, 1294);
+  card = await new Promise(r => c.toBlob(r, 'image/png')); const im = $('#r-img'); if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(card); im.alt = `나는 랭커와 ${p}% 같은 사람. 겹친 물건 ${ids.length}개`; $('#result').showModal();
 };
-$('#r-save').onclick = () => { const a = document.createElement('a'); a.href = $('#r-img').src; a.download = 'AI말만듣는사람.png'; a.click(); };
+$('#r-save').onclick = () => { const a = document.createElement('a'); a.href = $('#r-img').src; a.download = '랭커의방.png'; a.click(); };
 $('#r-send').onclick = async () => {
-  const text = `나는 AI 말만 듣는 사람과 ${pct(mineIds().length)}% 같대. 너는?`, file = new File([card], 'ai.png', { type: 'image/png' });
+  const text = `나는 AI 1위만 사는 랭커와 ${pct(mineIds().length)}% 같대. 너는?`, file = new File([card], 'ai.png', { type: 'image/png' });
   try { if (navigator.share) return await navigator.share({ text, url: link(), ...(navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) }); await navigator.clipboard.writeText(`${text} ${link()}`); toast('링크를 복사했어요. 친구에게 붙여 넣어 보세요'); $('#result').close(); } catch (e) { if (e.name !== 'AbortError') toast('보내지 못했어요. 그림을 저장해 보내 주세요'); }
 };
 $('#b-list').onclick = () => $('#list').showModal();
