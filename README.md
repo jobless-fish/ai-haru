@@ -4,6 +4,7 @@
 > 물건을 누르면 AI가 실제로 한 말이 나오고, 나라를 바꾸면 방이 통째로 바뀝니다. 마지막엔 "나는 랭커와 몇 % 같은 사람"인지 그림으로 나옵니다.
 
 - **바로 해 보기:** https://jobless-fish.github.io/ai-haru/
+- **시연 영상(44초):** https://www.youtube.com/shorts/mvTWyqoQuMo
 - **소스 코드:** https://github.com/jobless-fish/ai-haru
 - **출처: GenRank.com** (분야 24개 × 한국·북미·일본)
 
