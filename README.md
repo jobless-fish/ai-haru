@@ -4,7 +4,7 @@
 > 배경은 AI 1위만 사는 사람, 랭커의 3D 방입니다. **파리 꼬인 물건은 곧 바뀔 추천**입니다.
 
 - **바로 해 보기:** https://jobless-fish.github.io/ai-haru/
-- **시연 영상(44초):** https://www.youtube.com/shorts/mvTWyqoQuMo
+- **시연 영상(40초):** https://www.youtube.com/shorts/XgvR3yPzWGA
 - **소스 코드:** https://github.com/jobless-fish/ai-haru
 - **출처: GenRank.com** (분야 24개 × 한국·북미·일본)
 
