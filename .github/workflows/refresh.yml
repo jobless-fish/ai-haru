@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - id: r
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
@@ -24,7 +27,6 @@ jobs:
         run: |
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
-          (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
           node scripts/build_og.js
       - if: steps.r.outputs.changed == 'true'
         env:
@@ -32,7 +34,7 @@ jobs:
         run: |
           git config user.name "ai-haru-bot"
           git config user.email "ai-haru@users.noreply.github.com"
-          git add haru.json api gu og sitemap.xml index.html
+          git add index.json search.json api gu og sitemap.xml index.html
           git commit -m "GenRank 새 주 측정 반영"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

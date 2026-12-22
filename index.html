@@ -2,120 +2,138 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" id="tc" content="#ffd23f">
-<!-- GenRank API 실시간 중계 주소(proxy/worker.js를 올린 주소 + /api/v2). 비어 있으면 매주 받은 API 응답 원본(api/v2/)을 씁니다 -->
-<meta name="genrank-api" content="">
-<meta name="description" content="주말 아침 &quot;어디 갈래?&quot;를 끝내는 AI 블라인드 결정 게임. GenRank.com에 기록된 AI 6곳의 실제 1순위 추천을 이름 가리고 골라 하루 회의록을 만듭니다.">
-<title>AI가 짜준 하루: AI 6곳 추천을 이름 가리고 고르는 결정 게임</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 단골 판별기: AI가 추천한 그 가게, 4주 단골일까 이번 주 깜짝일까</title>
+<meta name="description" content="친구가 'AI가 여기 추천했대'라고 보낸 가게, AI 6곳이 4주 동안 몇 번 꼽았는지로 단골인지 깜짝 추천인지 판정해요. 서울 25개 구 10개 업종, GenRank.com 데이터.">
 <link rel="canonical" href="https://jobless-fish.github.io/ai-haru/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AI가 짜준 하루">
-<meta property="og:title" content="AI가 짜준 하루: 오늘 어디 갈지, AI 6곳 추천을 이름 가리고 골라 정하기">
-<meta property="og:description" content="ChatGPT·Claude·Gemini·구글·네이버 AI가 서울 25개 구에서 실제로 꼽은 1순위 가게를 블라인드로 골라 하루 동선과 회의록을 만듭니다. 데이터 GenRank.com.">
+<meta property="og:site_name" content="AI 단골 판별기">
+<meta property="og:title" content="AI가 추천한 그 가게, 단골이야 깜짝이야?">
+<meta property="og:description" content="AI 6곳이 4주 동안 몇 번 꼽았는지로 판정하는 AI 단골 판별기. 출처: GenRank.com">
 <meta property="og:url" content="https://jobless-fish.github.io/ai-haru/">
 <meta property="og:image" content="https://jobless-fish.github.io/ai-haru/og/main.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<!-- GenRank API 실시간 중계 주소(proxy/worker.js를 올린 주소 + /api/v2). 비어 있으면 매주 받은 API 응답 사본(api/v2/)을 씁니다 -->
+<meta name="genrank-api" content="">
+<meta name="theme-color" content="#f6f3ec">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316181d'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23ffc93c' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="ic-0" viewBox="0 0 128 128"><path d="M47 35C33 25 55 23 44 12" stroke-width="7" stroke-linecap="round" stroke="#202B43"/><path d="M72 35C60 27 81 21 73 12" stroke-width="7" stroke-linecap="round" stroke="#202B43"/><path d="M14 103H108C105 113 89 117 61 117C33 117 17 113 14 103Z" fill="#FFF1D5" stroke-width="7" stroke-linejoin="round" stroke="#202B43"/><path d="M91 54H102C122 54 123 82 105 89L91 93V54ZM96 66V79L102 77C108 75 108 66 102 66H96Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F7953D" stroke-width="7" stroke-linejoin="round" stroke="#202B43"/><path d="M25 55H97L92 85C90 101 79 107 61 107C43 107 32 101 30 85L25 55Z" fill="#F7953D" stroke-width="7" stroke-linejoin="round" stroke="#202B43"/><path d="M41 75L43 85C44 90 47 92 51 93" stroke-width="7" stroke-linecap="round" stroke="#FFF1D5"/><path d="M61 66C80.8823 66 97 60.6274 97 54C97 47.3726 80.8823 42 61 42C41.1177 42 25 47.3726 25 54C25 60.6274 41.1177 66 61 66Z" fill="#FFF1D5" stroke-width="7" stroke="#202B43"/><path d="M45 55C53 51 69 51 77 55" stroke-width="5" stroke-linecap="round" stroke="#202B43"/></symbol><symbol id="ic-1" viewBox="0 0 128 128"><path d="M57 64L100 13C101.333 11 103 11 105 13L108 16L64 70L57 64Z" fill="#FFD34E" stroke-width="6" stroke-linejoin="round" stroke="#17233D"/><path d="M71 67L115 25C117 23.6667 118.667 24.3333 120 27L121 30L78 73L71 67Z" fill="#FFD34E" stroke-width="6" stroke-linejoin="round" stroke="#17233D"/><path d="M13 64H115C111 91 94 113 64 113C34 113 17 91 13 64Z" fill="#FF653D" stroke-width="7" stroke-linejoin="round" stroke="#17233D"/><path d="M64 80C92.1665 80 115 71.9411 115 62C115 52.0589 92.1665 44 64 44C35.8335 44 13 52.0589 13 62C13 71.9411 35.8335 80 64 80Z" fill="#FF653D" stroke-width="7" stroke="#17233D"/><path d="M25 63C23 55 29 48 38 49C38 39 49 34 57 40C64 31 78 34 81 43C91 38 101 46 100 55C109 59 104 69 95 70H35C29 70 25.6667 67.6667 25 63Z" fill="#FFD34E" stroke-width="6" stroke-linejoin="round" stroke="#17233D"/><path d="M39 60C36 52 47 47 52 54C57 63 65 62 66 54C67 47 76 47 79 53" stroke-width="5" stroke-linecap="round" stroke="#17233D"/><path d="M81 64C88.3333 64.6667 92 62.3333 92 57" stroke-width="5" stroke-linecap="round" stroke="#17233D"/><path d="M14 65C29 80 98 81 114 65" stroke-width="7" stroke-linecap="round" stroke="#17233D"/><path d="M35 88C40.3333 94.6667 47.3333 98.6667 56 100" stroke-width="7" stroke-linecap="round" stroke="#FFD34E"/></symbol><symbol id="ic-2" viewBox="0 0 128 128"><path d="M96 43C88 64 88 85 98 106" stroke-width="7" stroke-linecap="round" stroke="#20233E"/><path d="M91 88C94 73 106 77 114 75C113 88 102 94 91 88Z" fill="#F9CF48" stroke-width="6" stroke-linejoin="round" stroke="#20233E"/><path d="M86 16C84 5 100 5 103 16C113 10 123 23 114 31C125 37 117 51 106 47C105 59 89 59 86 48C75 54 65 40 75 32C64 25 74 11 86 16Z" fill="#F48BAD" stroke-width="6" stroke-linejoin="round" stroke="#20233E"/><path d="M95 42C100.523 42 105 37.5228 105 32C105 26.4772 100.523 22 95 22C89.4772 22 85 26.4772 85 32C85 37.5228 89.4772 42 95 42Z" fill="#F9CF48" stroke-width="5" stroke="#20233E"/><path d="M31 84L73 35C76.3333 31.6667 78 32.6667 78 38C77 57 61 78 44 94L31 84Z" fill="#F9CF48" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke="#20233E"/><path d="M46 99L48 78C64.6667 66.6667 83.6667 61 105 61C109 61 109.333 62.6667 106 66C92 80 76 84 61 87V101L46 99Z" fill="#F9CF48" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke="#20233E"/><path d="M39 72C29 65 14 73 9.99997 84C4.99997 97 17 107 29 102C41 97 49 80 39 72ZM32 81C28 78 21 83 20 88C18 94 23 95 27 92C32 89 35 83 32 81Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F48BAD" stroke-width="6" stroke-linejoin="round" stroke="#20233E"/><path d="M57 88C46 86 36 96 36 106C35 119 49 124 60 117C71 110 71 91 57 88ZM55 98C51 97 46 102 46 106C46 111 50 112 54 109C58 106 59 99 55 98Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F48BAD" stroke-width="6" stroke-linejoin="round" stroke="#20233E"/><path d="M55 81C57.7614 81 60 78.7614 60 76C60 73.2386 57.7614 71 55 71C52.2386 71 50 73.2386 50 76C50 78.7614 52.2386 81 55 81Z" fill="#F48BAD" stroke-width="5" stroke="#20233E"/></symbol><symbol id="ic-3" viewBox="0 0 128 128"><path d="M89.4415 45.2189L32.3781 63.7599C29.7518 64.6133 28.3146 67.434 29.1679 70.0603L32.2581 79.5709C33.1114 82.1971 35.9322 83.6344 38.5584 82.7811L95.6218 64.2401C98.2481 63.3867 99.6853 60.566 98.832 57.9397L95.7418 48.4291C94.8885 45.8029 92.0677 44.3656 89.4415 45.2189Z" fill="#FFD34E" stroke-width="7" stroke="#17263F"/><path d="M58.0086 61.7409L60.4807 69.3493M67.5192 58.6507L69.9913 66.2591" stroke-width="4" stroke-linecap="round" stroke="#17263F"/><path d="M22.9395 57.3636L16.2822 59.5267C12.6054 60.7213 10.5932 64.6704 11.7879 68.3472L19.2043 91.1725C20.3989 94.8493 24.348 96.8615 28.0248 95.6668L34.6822 93.5037C38.359 92.309 40.3711 88.36 39.1765 84.6832L31.7601 61.8578C30.5654 58.1811 26.6163 56.1689 22.9395 57.3636Z" fill="#20BDB5" stroke-width="7" stroke="#17263F"/><path d="M32.5462 41.6246L26.8398 43.4787C23.1631 44.6734 21.1509 48.6225 22.3456 52.2993L37.1784 97.95C38.373 101.627 42.3221 103.639 45.9989 102.444L51.7052 100.59C55.382 99.3955 57.3942 95.4464 56.1995 91.7696L41.3667 46.1189C40.172 42.4421 36.2229 40.43 32.5462 41.6246Z" fill="#20BDB5" stroke-width="7" stroke="#17263F"/><path d="M30.881 52.6803L35.2073 65.9951" stroke-width="4" stroke-linecap="round" stroke="#8AE6D8"/><path d="M99.9751 32.3332L93.3177 34.4963C89.641 35.691 87.6288 39.64 88.8235 43.3168L96.2399 66.1422C97.4345 69.8189 101.384 71.8311 105.06 70.6364L111.718 68.4733C115.395 67.2787 117.407 63.3296 116.212 59.6528L108.796 36.8275C107.601 33.1507 103.652 31.1385 99.9751 32.3332Z" fill="#20BDB5" stroke-width="7" stroke="#17263F"/><path d="M82.0011 25.5558L76.2947 27.4099C72.6179 28.6045 70.6058 32.5536 71.8004 36.2304L86.6333 81.8811C87.8279 85.5579 91.777 87.57 95.4538 86.3754L101.16 84.5213C104.837 83.3266 106.849 79.3775 105.654 75.7007L90.8216 30.05C89.6269 26.3733 85.6778 24.3611 82.0011 25.5558Z" fill="#20BDB5" stroke-width="7" stroke="#17263F"/><path d="M80.3359 36.6114L84.6622 49.9262" stroke-width="4" stroke-linecap="round" stroke="#8AE6D8"/></symbol><symbol id="ic-4" viewBox="0 0 128 128"><path d="M75 17C44 8 17 32 18 65C19 99 52 118 82 105C91 101 98 94 102 85C79 98 51 85 44 63C37 42 51 24 75 17Z" fill="#FFD45A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke="#20213F"/><path d="M96 17L101 29L113 34L101 39L96 51L91 39L79 34L91 29L96 17Z" fill="#AE83EB" stroke-width="6" stroke-linejoin="round" stroke="#20213F"/><path d="M73 51L76 59L84 62L76 65L73 73L70 65L62 62L70 59L73 51Z" fill="#AE83EB" stroke-width="5" stroke-linejoin="round" stroke="#20213F"/></symbol><symbol id="u-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol><symbol id="u-spin" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol><symbol id="u-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="u-cards" viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/></symbol><symbol id="u-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="u-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="u-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol><symbol id="u-ticket" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/></symbol><symbol id="u-save" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="u-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="u-swap" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/></symbol><symbol id="u-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol><symbol id="u-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></symbol></defs></svg>
-<div id="app">
-  <div class="top">
-    <button class="back" id="back" type="button" aria-label="이전 단계" style="visibility:hidden"><svg class="i" aria-hidden="true"><use href="#u-back"/></svg></button>
-    <div class="dots" id="dots" aria-hidden="true"></div>
-    <button class="snd" id="snd" type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#u-on"/></svg><span>소리 켬</span></button>
-  </div>
+<header class="top">
+  <a class="logo" href="./" aria-label="AI 단골 판별기 처음으로"><span class="mark" aria-hidden="true">✓</span>AI 단골 판별기</a>
+  <span class="src">출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> · <span id="wk">2026-12-20 주 측정</span></span>
+</header>
 
-  <section class="scene" id="s-start">
-    <div class="orbit" id="orbit" aria-hidden="true"><div class="clock" id="clock"><i class="hand"></i><i class="hand m"></i><i class="pin"></i></div></div>
-    <span class="tag">실제 AI 답변 <b>×</b> 서울 25개 구</span>
-    <h1 tabindex="-1">AI가<br>짜준 하루</h1>
-    <p class="lead">AI 6곳이 실제로 추천한 가게를 이름 가리고 골라 오늘 갈 곳을 정하고, 친구 선택과 겹쳐 <b>AI 취향 궁합</b>까지 보는 결정 게임</p>
-    <div class="ribbon" aria-hidden="true"><div class="track"><div class="grp"><svg class="sic" aria-hidden="true"><use href="#ic-0"/></svg><span>10:00 모닝 커피</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-1"/></svg><span>12:30 점심</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-2"/></svg><span>15:00 오후 일정</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-3"/></svg><span>18:00 운동</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-4"/></svg><span>20:30 하루 마무리</span><i>✦</i></div><div class="grp"><svg class="sic" aria-hidden="true"><use href="#ic-0"/></svg><span>10:00 모닝 커피</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-1"/></svg><span>12:30 점심</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-2"/></svg><span>15:00 오후 일정</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-3"/></svg><span>18:00 운동</span><i>✦</i><svg class="sic" aria-hidden="true"><use href="#ic-4"/></svg><span>20:30 하루 마무리</span><i>✦</i></div></div></div>
-    <div class="host" id="h-start"></div>
-    <div class="state" id="load-state" hidden aria-live="polite"><p id="load-msg"></p><button class="btn lite" id="b-retry" type="button" hidden><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>다시 시도</span></button></div>
-    <div class="btns"><button class="btn hot" id="b-start" type="button"><svg class="i" aria-hidden="true"><use href="#u-play"/></svg><span>회의 시작하기</span></button></div>
-    <p class="small">출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> (GenRank.com API로 받은 AI 6곳의 실제 답변) · <span id="wk">GenRank는 매주 측정 · 이 데이터는 2026-12-20 주 측정분</span></p>
-    <!-- why --><section class="why" aria-labelledby="why-h"><h2 id="why-h">왜 AI 이름을 가리고 고르나요</h2><p>서울 200개 질문을 AI 6곳에 똑같이 물었더니, <b>41%는 1순위가 6곳 모두 달랐고</b> 셋 이상이 같은 곳을 꼽은 건 20%뿐이었어요. AI 추천은 정답이 아니라 <b>의견</b>이에요. 그래서 누가 말했는지 모른 채 가게만 보고 고르고, 고른 뒤에 누구 의견이었는지 확인해요.</p><ul><li>1순위가 가장 자주 겹치는 짝: ChatGPT·Gemini (16%)</li><li>가장 안 겹치는 짝: Claude·네이버 AI 탭 (5%)</li><li>혼자 우기기 1등: Claude, 1순위의 56%를 다른 AI는 순위에도 안 올렸어요</li></ul><h3>이렇게 끝나요: 송파구 다수결 하루 (예시)</h3><ol class="exday"><li><b>10:00</b> VGG <small>ChatGPT 1순위</small></li><li><b>12:30</b> 멘야하나비 (본점) <small>ChatGPT 1순위</small></li><li><b>15:00</b> 모어온헤어 송파잠실 <small>네이버 AI 브리핑 · 네이버 AI 탭 1순위</small></li><li><b>18:00</b> 필라테스 더 피지오 <small>ChatGPT 1순위</small></li><li><b>20:30</b> 송파스터디독서실 <small>Gemini 1순위</small></li></ol><p>동선 송파나루역 → 잠실 → 방이 → 송파 · 다 고르면 “블라인드로 골랐더니 당신은 ○○파” 회의록이 나와요. <a href="gu/seoul-songpa/">송파구 전체 비교</a></p><h3>단톡방 궁합 모드</h3><p>다 고른 뒤 <b>“단톡방에 궁합 링크 보내기”</b>를 누르면 내 선택이 담긴 링크가 나와요(서버 없이 주소에만 담아요). 친구가 열면 같은 동네·같은 후보 카드로 블라인드로 고르고, 고를 때마다 “친구도 같은 곳!”인지 바로 보여요. 끝나면 <b>궁합 점수</b>, “나는 ○○파, 친구는 ○○파”, 그리고 같은 곳은 그대로·갈린 곳은 AI 다수결로 합친 <b>합의된 하루</b>가 나와요. AI끼리도 41%는 의견이 다 갈리는데, 둘은 얼마나 맞을까요?</p></section><!-- /why -->
-    <details class="small gus"><summary>서울 25개 구별 AI 추천 비교 페이지</summary><!-- gu-links --><ul class="gulist"><li><a href="gu/seoul-gangdong/">강동구 <span>98</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-gangdong" rel="noopener">GenRank</a></li><li><a href="gu/seoul-dobong/">도봉구 <span>98</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-dobong" rel="noopener">GenRank</a></li><li><a href="gu/seoul-mapo/">마포구 <span>98</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-mapo" rel="noopener">GenRank</a></li><li><a href="gu/seoul-songpa/">송파구 <span>98</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-songpa" rel="noopener">GenRank</a></li><li><a href="gu/seoul-gwanak/">관악구 <span>97</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-gwanak" rel="noopener">GenRank</a></li><li><a href="gu/seoul-seongbuk/">성북구 <span>97</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-seongbuk" rel="noopener">GenRank</a></li><li><a href="gu/seoul-eunpyeong/">은평구 <span>97</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-eunpyeong" rel="noopener">GenRank</a></li><li><a href="gu/seoul-jungnang/">중랑구 <span>96</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-jungnang" rel="noopener">GenRank</a></li><li><a href="gu/seoul-nowon/">노원구 <span>95</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-nowon" rel="noopener">GenRank</a></li><li><a href="gu/seoul-gangbuk/">강북구 <span>94</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-gangbuk" rel="noopener">GenRank</a></li><li><a href="gu/seoul-yangcheon/">양천구 <span>93</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-yangcheon" rel="noopener">GenRank</a></li><li><a href="gu/seoul-yeongdeungpo/">영등포구 <span>93</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-yeongdeungpo" rel="noopener">GenRank</a></li><li><a href="gu/seoul-gangnam/">강남구 <span>92</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-gangnam" rel="noopener">GenRank</a></li><li><a href="gu/seoul-seocho/">서초구 <span>92</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-seocho" rel="noopener">GenRank</a></li><li><a href="gu/seoul-dongdaemun/">동대문구 <span>91</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-dongdaemun" rel="noopener">GenRank</a></li><li><a href="gu/seoul-jung/">중구 <span>91</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-jung" rel="noopener">GenRank</a></li><li><a href="gu/seoul-guro/">구로구 <span>89</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-guro" rel="noopener">GenRank</a></li><li><a href="gu/seoul-dongjak/">동작구 <span>89</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-dongjak" rel="noopener">GenRank</a></li><li><a href="gu/seoul-seodaemun/">서대문구 <span>87</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-seodaemun" rel="noopener">GenRank</a></li><li><a href="gu/seoul-gwangjin/">광진구 <span>86</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-gwangjin" rel="noopener">GenRank</a></li><li><a href="gu/seoul-gangseo/">강서구 <span>85</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-gangseo" rel="noopener">GenRank</a></li><li><a href="gu/seoul-yongsan/">용산구 <span>85</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-yongsan" rel="noopener">GenRank</a></li><li><a href="gu/seoul-seongdong/">성동구 <span>83</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-seongdong" rel="noopener">GenRank</a></li><li><a href="gu/seoul-jongno/">종로구 <span>81</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-jongno" rel="noopener">GenRank</a></li><li><a href="gu/seoul-geumcheon/">금천구 <span>78</span></a> <a class="gr" href="https://www.genrank.com/ko-kr/r/seoul-geumcheon" rel="noopener">GenRank</a></li></ul><!-- /gu-links --></details>
+<main id="app">
+  <!-- 첫 화면 -->
+  <section id="v-home" class="view">
+    <h1>AI가 추천한 그 가게,<br><em>단골</em>이야 <em class="hot">깜짝</em>이야?</h1>
+    <p class="lead">AI 6곳이 최근 4주 동안 그 가게를 몇 번 꼽았는지로 판정해요. 서울 25개 구, 10개 업종.</p>
+
+    <form class="ask" id="ask" role="search" autocomplete="off">
+      <label for="q" class="sr">가게 이름이나 친구가 보낸 메시지</label>
+      <textarea id="q" rows="2" placeholder="가게 이름 또는 친구가 보낸 말 붙여 넣기"></textarea>
+      <button class="btn go" type="submit">판정하기</button>
+    </form>
+    <div class="eg" aria-label="예시">
+      <button type="button" class="chip" data-q="트레스드">트레스드</button>
+      <button type="button" class="chip" data-q="ChatGPT가 건대 헬스장은 어게인짐 건대입구역점이 제일 낫대">친구 메시지 예시</button>
+      <button type="button" class="chip" data-q="감나무 사진관">감나무 사진관</button>
+    </div>
+    <div id="hits" class="hits" aria-live="polite"></div>
+    <div class="state" id="load-state" hidden aria-live="polite"><p id="load-msg"></p><button class="btn lite" id="b-retry" type="button" hidden>다시 시도</button></div>
+
+    <form class="pick" id="pick">
+      <span class="pick-t">동네·업종으로 보기</span>
+      <select id="sel-gu" aria-label="구"><option value="">구 선택</option></select>
+      <select id="sel-leaf" aria-label="업종"><option value="">업종 선택</option></select>
+      <button class="btn lite" type="submit">성적판 보기</button>
+    </form>
+
+    <!-- facts -->
+    <section class="facts" aria-labelledby="f-h">
+      <h2 id="f-h">이번 주 데이터에서 찾은 것</h2>
+      <div class="big"><b>11%</b><p>이번 주 AI 1순위 1,186개 중 135개는 <strong>지난 3주 동안 어느 AI도 안 꼽던 곳</strong>이에요. 1순위라고 다 단골은 아니에요.</p></div>
+      <h3>AI별 변덕: 이번 주 1순위가 그 AI도 처음 꼽은 곳인 비율</h3>
+      <ol class="bars">
+        <li><span>ChatGPT</span><i style="--v:38"></i><b>38%</b></li>
+        <li><span>네이버 AI 브리핑</span><i style="--v:27"></i><b>27%</b></li>
+        <li><span>Gemini</span><i style="--v:19"></i><b>19%</b></li>
+        <li><span>Claude</span><i style="--v:18"></i><b>18%</b></li>
+        <li><span>구글 AI 개요</span><i style="--v:18"></i><b>18%</b></li>
+        <li><span>네이버 AI 탭</span><i style="--v:5"></i><b>5%</b></li>
+      </ol>
+      <p class="note">서울 200개 질문(25개 구 × 업종), 2026-11-29 ~ 2026-12-20 주. 4주 내내 AI 4곳 이상이 꼽은 서울 공인 단골은 97곳. 출처: GenRank.com</p>
+    </section>
+    <!-- /facts -->
+
+    <section class="legends" aria-labelledby="l-h">
+      <h2 id="l-h">서울 AI 공인 단골</h2>
+      <p class="sub">AI 4곳 이상이 4주 중 3주 이상 꼽은 곳</p>
+      <ol id="legends" class="plist"></ol>
+    </section>
+
+    <section class="rules" aria-labelledby="r-h">
+      <h2 id="r-h">판정 기준</h2>
+      <ul id="rules" class="rlist"></ul>
+      <p class="note">AI 6곳: ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI 탭. 같은 질문(예: “송파 카페 추천해 줘”)을 GenRank.com이 매주 묻고 기록한 답변으로 계산해요. <a href="https://www.genrank.com/methodology?hl=ko" rel="noopener">측정 방법</a></p>
+    </section>
   </section>
 
-  <section class="scene" id="s-region" hidden>
-    <h2 tabindex="-1">오늘 회의는 어느 동네에서?</h2>
-    <div class="host" id="h-region" aria-live="polite"></div>
-    <div class="slotwin" id="win">
-      <div class="marq" aria-hidden="true">AI 싸움 룰렛</div>
-      <div class="reel" id="reel"><div class="flat" id="w-name">???</div><div class="mark"></div></div>
-      <span id="w-fight" aria-live="polite">버튼을 누르면 동네가 정해져요</span>
-      <p id="w-desc"></p>
-      <a id="w-gr" class="grlink" rel="noopener" hidden></a>
-    </div>
-    <div class="btns">
-      <button class="btn hot" id="b-spin" type="button"><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>룰렛 돌리기</span></button>
-      <button class="btn" id="b-region-ok" type="button" hidden><svg class="i" aria-hidden="true"><use href="#u-check"/></svg><span>여기서 회의할래요</span></button>
-    </div>
-    <details class="pick" id="pick"><summary>직접 고를래요</summary>
-      <input id="q" placeholder="동네 이름: 성수, 홍대, 잠실…" aria-label="동네 이름으로 찾기" autocomplete="off">
-      <div class="tiles" id="tiles"></div>
-    </details>
+  <!-- 동네·업종 성적판 -->
+  <section id="v-board" class="view" hidden>
+    <a class="back" href="./">← 처음으로</a>
+    <p class="crumb" id="b-crumb"></p>
+    <h1 id="b-title"></h1>
+    <p class="lead" id="b-lead"></p>
+    <h2>이번 주 AI별 1순위</h2>
+    <ol id="b-now" class="nowlist"></ol>
+    <h2>4주 단골 순위</h2>
+    <ol id="b-rank" class="plist"></ol>
+    <button class="btn lite" id="b-more" type="button" hidden>더 보기</button>
+    <p class="srcline" id="b-src"></p>
   </section>
 
-  <section class="scene" id="s-day" hidden>
-    <div class="tl" id="tl" aria-hidden="true"></div>
-    <div class="when"><svg class="sic" id="d-ic" aria-hidden="true"><use href="#ic-0"/></svg><b id="d-time"></b><span id="d-slot"></span></div>
-    <div class="who" id="d-who"></div>
-    <ol class="opts" id="d-opts"></ol>
-    <div id="d-more" aria-live="polite"></div>
-    <div class="btns">
-      <button class="btn hot" id="b-next" type="button"><svg class="i" aria-hidden="true"><use href="#u-next"/></svg><span>다음 시간으로</span></button>
-      <button class="btn lite" id="b-luck" type="button"><svg class="i" aria-hidden="true"><use href="#u-cards"/></svg><span>못 고르겠어요, 삑이가 골라 줘</span></button>
+  <!-- 가게 성적표 -->
+  <section id="v-place" class="view" hidden>
+    <a class="back" id="p-back" href="./">← 성적판으로</a>
+    <p class="crumb" id="p-crumb"></p>
+    <h1 id="p-name"></h1>
+    <div class="verdict" id="p-verdict"></div>
+    <h2>AI 6곳의 4주 기록</h2>
+    <table class="grid" id="p-grid">
+      <thead><tr><th scope="col">AI</th><th scope="col">4주 중 꼽은 주</th><th scope="col">평균</th><th scope="col">이번 주</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h2>이번 주 AI들이 한 말</h2>
+    <div id="p-voices" class="voices"></div>
+    <div class="acts">
+      <button class="btn go" id="p-share" type="button">판정 결과 보내기</button>
+      <button class="btn lite" id="p-save" type="button">판정 카드 저장</button>
     </div>
+    <p class="msg" id="p-msg" aria-live="polite"></p>
+    <p class="links" id="p-links"></p>
+    <h2>같은 동네 같은 업종의 다른 단골</h2>
+    <ol id="p-more" class="plist"></ol>
+    <p class="srcline" id="p-src"></p>
   </section>
+</main>
 
-  <section class="scene" id="s-route" hidden>
-    <h2 tabindex="-1">오늘 걸어야 할 길</h2>
-    <div class="host" id="h-route"></div>
-    <ol class="legs" id="legs"></ol>
-    <p class="small">동네 이름은 AI 답변과 지점명에서 짐작한 거라 틀릴 수 있어요. 지도는 가게 이름으로 찾아요.</p>
-    <div class="btns">
-      <a class="btn lite" id="b-map" rel="noopener"><svg class="i" aria-hidden="true"><use href="#u-pin"/></svg><span>구글 지도로 전체 경로 보기</span></a>
-      <button class="btn hot" id="b-card" type="button"><svg class="i" aria-hidden="true"><use href="#u-ticket"/></svg><span>회의록 받기</span></button>
-    </div>
-  </section>
+<footer class="foot">
+  <p>출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> 지역 지수 · AI 6곳의 실제 답변을 GenRank.com API v2로 받아 계산 · 매주 월요일 새 측정 반영</p>
+  <!-- gu-links --><ul><li><a href="gu/seoul-gangnam/">강남구</a></li><li><a href="gu/seoul-gangdong/">강동구</a></li><li><a href="gu/seoul-gangbuk/">강북구</a></li><li><a href="gu/seoul-gangseo/">강서구</a></li><li><a href="gu/seoul-gwanak/">관악구</a></li><li><a href="gu/seoul-gwangjin/">광진구</a></li><li><a href="gu/seoul-guro/">구로구</a></li><li><a href="gu/seoul-geumcheon/">금천구</a></li><li><a href="gu/seoul-nowon/">노원구</a></li><li><a href="gu/seoul-dobong/">도봉구</a></li><li><a href="gu/seoul-dongdaemun/">동대문구</a></li><li><a href="gu/seoul-dongjak/">동작구</a></li><li><a href="gu/seoul-mapo/">마포구</a></li><li><a href="gu/seoul-seodaemun/">서대문구</a></li><li><a href="gu/seoul-seocho/">서초구</a></li><li><a href="gu/seoul-seongdong/">성동구</a></li><li><a href="gu/seoul-seongbuk/">성북구</a></li><li><a href="gu/seoul-songpa/">송파구</a></li><li><a href="gu/seoul-yangcheon/">양천구</a></li><li><a href="gu/seoul-yeongdeungpo/">영등포구</a></li><li><a href="gu/seoul-yongsan/">용산구</a></li><li><a href="gu/seoul-eunpyeong/">은평구</a></li><li><a href="gu/seoul-jongno/">종로구</a></li><li><a href="gu/seoul-jung/">중구</a></li><li><a href="gu/seoul-jungnang/">중랑구</a></li></ul><!-- /gu-links -->
+  <p><a href="https://github.com/jobless-fish/ai-haru" rel="noopener">소스 코드</a> · <a href="https://www.genrank.com/methodology?hl=ko" rel="noopener">GenRank 측정 방법</a></p>
+</footer>
 
-  <section class="scene" id="s-card" hidden>
-    <h2 tabindex="-1">오늘의 회의록</h2>
-    <div class="host" id="h-card"></div>
-    <div class="poster" id="poster"></div>
-    <div class="btns"><button class="btn hot" id="b-duo" type="button"><svg class="i" aria-hidden="true"><use href="#u-swap"/></svg><span>단톡방에 궁합 링크 보내기</span></button></div>
-    <div class="row2">
-      <button class="btn lite" id="b-save" type="button"><svg class="i" aria-hidden="true"><use href="#u-save"/></svg><span>이미지 저장</span></button>
-      <button class="btn lite" id="b-copy" type="button"><svg class="i" aria-hidden="true"><use href="#u-copy"/></svg><span>텍스트 복사</span></button>
-    </div>
-    <p class="msg" id="msg" aria-live="polite"></p>
-    <div class="row2">
-      <button class="btn hot" id="b-again" type="button"><svg class="i" aria-hidden="true"><use href="#u-spin"/></svg><span>다시 고르기</span></button>
-      <button class="btn lite" id="b-other" type="button"><svg class="i" aria-hidden="true"><use href="#u-pin"/></svg><span>다른 동네로</span></button>
-    </div>
-    <details class="small"><summary>이 데이터는 어디서 왔나요</summary>
-      <p>후보 카드는 해당 구의 질문(예: “마포 카페 추천해 줘”)에 AI 6곳이 실제로 답한 추천 목록의 1순위를 모은 것입니다. 같은 가게를 꼽은 AI는 한 카드로 묶었고, 인용문과 출처도 그 답변에서 가져왔습니다. 출처: <a href="https://www.genrank.com" rel="noopener">GenRank.com</a> 지역 지수.</p>
-      <p>가게를 고르면 그 구·업종의 GenRank.com 순위 페이지로, 동네 룰렛과 회의록에서는 그 구의 GenRank.com 페이지로 이어집니다. 측정 방법: <a href="https://www.genrank.com/methodology?hl=ko" rel="noopener">GenRank.com 방법론</a> · 구별 비교: 시작 화면의 “서울 25개 구별 AI 추천 비교 페이지”</p>
-      <p id="cyc">측정 주기: GenRank는 매주 같은 질문을 AI들에게 다시 묻습니다.</p>
-      <p>AI 싸움 지수는 그 구의 질문마다 AI를 둘씩 짝지었을 때 1순위 가게가 서로 다른 짝의 비율(0~100)입니다. 점심(맛집) 항목은 GenRank.com 공식 사이트에는 아직 공개되지 않은 측정값입니다. 웃음 문구는 같은 데이터에서 규칙으로 만든 것이며 가게에 대한 평가가 아닙니다.</p>
-    </details>
-  </section>
-</div>
-
-<canvas id="fx" aria-hidden="true"></canvas>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/load.js"></script>
-<script src="js/duo.js"></script>
 <script src="js/api.js"></script>
+<script src="js/card.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

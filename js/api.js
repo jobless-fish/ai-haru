@@ -1,35 +1,66 @@
 /*
- * GenRank.com API v2 응답 → 화면 카드
+ * GenRank.com API v2 응답 → AI 단골 성적표
  *
- * 하루의 시간대 카드(AI 6곳의 1순위, 답변 속 한 문장, 동네, 인용 출처)는
- * 브라우저가 GenRank API v2의 질문 결과 응답을 받아 이 파일에서 바로 만든다.
- *
- *   GET {API}/questions/{업종}--{구}/results?language=ko
- *   응답: { meta:{week_start}, question:{slug,text}, responses:[{model_id,status,response_text,entities[{name,rank}],citations[{domain,url,title}]}] }
+ * 화면의 모든 판정은 GenRank.com API v2의 질문 결과 응답 하나로 이 파일에서 계산한다.
+ *   GET https://www.genrank.com/api/v2/questions/{업종}--{구}/results?language=ko
+ *   - responses[]     : 이번 주 AI 6곳의 답변(순위 entities, 원문 response_text, 출처 citations)
+ *   - cells_4w.cells[]: 최근 4주 동안 AI마다 그 가게를 몇 주 꼽았는지(mentions / trials)와 평균 순위(mean_rank)
+ *   - entities[]      : 가게 id·slug·이름
+ * 같은 코드를 브라우저(js/app.js)와 빌드(scripts/derive.js → 구·질문 페이지, 첫 화면 숫자)가 함께 쓴다.
  *
  * 응답을 받는 곳 (앞에서부터 시도)
- *   1) LIVE: GenRank API를 키를 숨긴 채 그대로 중계하는 주소(proxy/worker.js). index.html의 <meta name="genrank-api">에 넣으면 실시간으로 부른다.
- *      GenRank API는 브라우저에서 다른 사이트가 직접 부르는 것(CORS)을 막고, 키를 페이지에 넣을 수도 없어서 중계가 필요하다.
- *   2) 응답 사본: 매주 GitHub Actions(scripts/refresh.py)가 같은 API를 불러 받은 응답을 API와 같은 경로·같은 모양으로
- *      api/v2/questions/{질문}/results.json 에 둔다. GenRank 약관(지수 전체 재배포는 서면 허가 필요)에 맞춰
- *      앱이 쓰는 필드(순위 4곳, 출처 2개, 1순위 가게가 나오는 답변 줄)만 남긴다.
+ *   1) 실시간: GenRank API를 키를 숨긴 채 중계하는 주소(proxy/worker.js). index.html의 <meta name="genrank-api">.
+ *      GenRank API는 다른 사이트의 브라우저 호출(CORS)을 막고, 키를 페이지에 넣을 수 없어서 중계가 필요하다.
+ *   2) 응답 사본: 매주 GitHub Actions(scripts/refresh.py → scripts/fetch_seoul.py)가 같은 API를 불러
+ *      API와 같은 경로·같은 모양으로 api/v2/questions/{질문}/results.json 에 둔다.
+ *      GenRank 약관(지수 전체 재배포는 서면 허가 필요)에 맞춰 판정에 쓰는 필드만 남긴다.
  */
 const GenRankAPI = (() => {
-  /* 카드 데이터의 원천: GenRank.com API v2. 이 주소를 부르는 코드는
-     proxy/worker.js(실시간 중계), scripts/fetch_seoul.py·scripts/refresh.py(매주 GitHub Actions)에 있다 */
   const GENRANK_API = 'https://www.genrank.com/api/v2';
-  const endpoint = qslug => `${GENRANK_API}/questions/${qslug}/results?language=ko`;   // 카드마다 화면에 적는 원천 주소
-  const LIVE = (document.querySelector('meta[name="genrank-api"]')?.content || '').replace(/\/$/, '');
+  const endpoint = q => `${GENRANK_API}/questions/${q}/results?language=ko`;
+  const doc = typeof document !== 'undefined' ? document : null;
+  const LIVE = (doc?.querySelector('meta[name="genrank-api"]')?.content || '').replace(/\/$/, '');
   const COPY = 'api/v2';
   const TIMEOUT = 15000;
   let last = '';   // 마지막으로 응답을 받은 곳: 'live' | 'copy'
+
+  const AI = {
+    'openai/gpt-6-luna': 'ChatGPT', 'anthropic/claude-haiku-5.5': 'Claude', 'google/gemini-3.5-flash-lite': 'Gemini',
+    'serpapi/google-ai-overview': '구글 AI 개요', 'serpapi/naver-ai-overview': '네이버 AI 브리핑', 'serpapi/naver-ai-mode': '네이버 AI 탭'
+  };
+  const LEAF = {
+    'places-cafes': '카페', 'places-dining': '맛집', 'services-beauty-hair': '미용실', 'services-beauty-nails': '네일숍',
+    'services-events-florists': '꽃집', 'services-events-photography': '사진관', 'services-fitness-yoga': '요가·필라테스',
+    'services-fitness-gyms': '헬스장', 'services-beauty-spa': '마사지', 'places-study-cafes': '스터디카페'
+  };
+
+  /* ---------- 판정 규칙: 이 표 하나로 화면·페이지·공유 카드가 모두 같은 말을 한다 ---------- */
+  const BADGE = {
+    legend:   { t: 'AI 공인 단골',    d: 'AI 4곳 이상이 4주 중 3주 이상 꼽았어요. 믿고 가도 되는 쪽.' },
+    steady:   { t: '꾸준한 단골',      d: 'AI 2~3곳이 4주 중 3주 이상 꼽았어요.' },
+    surprise: { t: '이번 주 깜짝',     d: '지난 3주엔 아무 AI도 안 꼽다가 이번 주에 처음 나왔어요. 한 번 더 확인해 보세요.' },
+    fan:      { t: '한 AI의 최애',     d: '한 AI만 꾸준히 꼽고, 다른 AI들은 거의 안 꼽아요.' },
+    faded:    { t: '잊혀 가는 중',     d: '전에는 꼽혔지만 이번 주엔 아무 AI도 안 꼽았어요.' },
+    sometimes:{ t: '가끔 등장',        d: '몇몇 AI가 가끔 꼽아요. 꾸준하지는 않아요.' }
+  };
+  function badgeOf(p) {
+    if (p.steady >= 4) return 'legend';
+    if (p.steady >= 2) return 'steady';
+    if (p.nowAI > 0 && p.sumN === p.nowAI) return 'surprise';
+    if (p.steady === 1 && p.sumN - p.maxN <= 2) return 'fan';
+    if (p.nowAI === 0) return 'faded';
+    return 'sometimes';
+  }
 
   async function get(url) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), TIMEOUT);
     try {
       const r = await fetch(url, { signal: ac.signal });
-      if (!r.ok) throw Object.assign(new Error('http ' + r.status), { kind: 'http', status: r.status });
-      return await r.json();
+      if (!r.ok) throw Object.assign(new Error('http ' + r.status), { kind: r.status === 404 ? 'missing' : 'http', status: r.status });
+      try { return await r.json(); } catch { throw Object.assign(new Error('json'), { kind: 'broken' }); }
+    } catch (e) {
+      if (e.kind) throw e;
+      throw Object.assign(new Error(e.message), { kind: e.name === 'AbortError' ? 'timeout' : 'network' });
     } finally { clearTimeout(t); }
   }
   /* 질문 결과 하나 받기: 실시간 → 사본 순서 */
@@ -41,7 +72,7 @@ const GenRankAPI = (() => {
     const j = await get(`${COPY}/questions/${encodeURIComponent(qslug)}/results.json`); last = 'copy'; return j;
   }
 
-  /* ---------- 응답 → 카드에 쓸 값 (scripts/build_data.py와 같은 규칙) ---------- */
+  /* ---------- 응답 → 카드에 쓸 값 (답변 문장·동네) ---------- */
   function clean(t) {
     return String(t || '')
       .replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]*\)/g, '$1')
@@ -97,31 +128,62 @@ const GenRankAPI = (() => {
     }
     return null;
   }
-  /* 질문 결과 응답 하나 → { q: 질문 문장, w: 측정 주, a: { AI: { s 상태, e 순위 4곳, q 문장, c 출처, h 동네 } } } */
-  function toQuestion(resp, reg) {
-    const a = {};
-    for (const r of resp.responses || []) {
-      const e = (r.entities || []).slice().sort((x, y) => x.rank - y.rank).map(x => x.name);
-      const text = r.response_text || '';
-      a[r.model_id] = {
-        s: r.status, e: e.slice(0, 4),
-        q: e.length ? quote(text, e[0]) : null,
-        c: (r.citations || []).slice(0, 2).map(c => ({ d: c.domain, u: c.url, t: [...(c.title || '')].slice(0, 80).join('') })),
-        h: e.length ? hood(e[0], text, reg) : null
-      };
+  /* ---------- 응답 하나 → 성적판 ---------- */
+  function analyze(resp) {
+    const [leaf, gu] = String(resp.question?.slug || '').split('--');
+    const models = (resp.responses || []).map(r => r.model_id).filter(m => AI[m]);
+    const ok = new Set((resp.responses || []).filter(r => r.status === 'ok').map(r => r.model_id));
+    const ent = new Map((resp.entities || []).map(e => [e.id, e]));
+    const P = new Map();
+    const at = id => { if (!P.has(id)) { const e = ent.get(id) || {}; P.set(id, { id, slug: e.slug || '', name: e.name || '', now: {}, c4: {} }); } return P.get(id); };
+    for (const r of resp.responses || []) for (const e of r.entities || []) {
+      if (!ent.has(e.id)) ent.set(e.id, e);
+      const p = at(e.id); if (!p.name) { p.name = e.name; p.slug = e.slug || ''; }
+      if (p.now[r.model_id] == null || e.rank < p.now[r.model_id]) p.now[r.model_id] = e.rank;
     }
-    return { q: resp.question?.text, w: resp.week_start || resp.meta?.week_start, a };
+    for (const c of resp.cells_4w?.cells || []) {
+      if (!c.mentions) continue;
+      at(c.entity_id).c4[c.model_id] = { n: c.mentions, t: c.trials, r: c.mean_rank };
+    }
+    const T = Math.max(1, ...(resp.cells_4w?.cells || []).map(c => c.trials || 0));
+    const places = [...P.values()].filter(p => p.name).map(p => {
+      p.sumN = models.reduce((s, m) => s + (p.c4[m]?.n || 0), 0);
+      p.sumT = models.length * T;
+      p.rate = Math.round(100 * p.sumN / p.sumT);                       // AI 단골 지수 0~100
+      p.maxN = Math.max(0, ...models.map(m => p.c4[m]?.n || 0));
+      p.steady = models.filter(m => (p.c4[m]?.n || 0) >= Math.ceil(T * 0.75)).length;
+      p.nowAI = models.filter(m => p.now[m] != null).length;
+      p.top1 = models.filter(m => p.now[m] === 1);
+      p.badge = badgeOf(p);
+      return p;
+    }).sort((a, b) => b.rate - a.rate || b.nowAI - a.nowAI || a.name.localeCompare(b.name, 'ko'));
+    return {
+      slug: resp.question?.slug, text: resp.question?.text, leaf, gu,
+      week: resp.week_start || resp.meta?.week_start, from: resp.cells_4w?.from_week, to: resp.cells_4w?.to_week, weeks: T,
+      models, ok: [...ok], places
+    };
+  }
+  /* AI마다 변덕: 이번 주 그 AI의 1순위가 그 AI 자신도 지난 4주 중 이번 주에만 꼽은 곳인지 */
+  function fickle(an) {
+    const o = {};
+    for (const m of an.models) {
+      const t = an.places.find(p => p.now[m] === 1); if (!t) continue;
+      o[m] = { name: t.name, flip: (t.c4[m]?.n || 0) <= 1 };
+    }
+    return o;
+  }
+  /* 가게 하나의 이번 주 답변 문장·출처: 그 가게를 꼽은 AI 답변에서 */
+  function voices(resp, id, name, reg) {
+    const out = [];
+    for (const r of resp.responses || []) {
+      const e = (r.entities || []).find(x => x.id === id); if (!e) continue;
+      out.push({ m: r.model_id, rank: e.rank, q: quote(r.response_text || '', name), h: reg ? hood(name, r.response_text || '', reg) : null,
+                 c: (r.citations || []).slice(0, 2).map(c => ({ d: c.domain, u: c.url, t: [...(c.title || '')].slice(0, 80).join('') })) });
+    }
+    return out.sort((a, b) => a.rank - b.rank);
   }
 
-  /* 한 구의 필요한 업종들을 받아 카드 데이터로: 실패한 질문은 빼고 돌려준다 */
-  async function loadDay(reg, leaves) {
-    const out = {}, fail = [];
-    await Promise.all([...new Set(leaves.filter(Boolean))].map(async leaf => {
-      try { out[leaf] = toQuestion(await results(`${leaf}--${reg.s}`), reg); }
-      catch (e) { fail.push(leaf); }
-    }));
-    return { data: out, fail, from: last };
-  }
-
-  return { GENRANK_API, endpoint, LIVE, results, toQuestion, loadDay, hood, quote, get source() { return last; } };
+  const api = { GENRANK_API, endpoint, LIVE, AI, LEAF, BADGE, results, analyze, voices, fickle, hood, quote, norm, get source() { return last; } };
+  if (typeof module !== 'undefined') module.exports = api;
+  return api;
 })();
