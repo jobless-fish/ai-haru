@@ -1,218 +1,126 @@
-/*
- * AI 단골 판별기 화면
- *   첫 화면(v-home): 가게 이름·친구 메시지로 찾기, 동네·업종 고르기, 이번 주 발견, 서울 공인 단골
- *   성적판(v-board, ?q=업종--구): 이번 주 AI별 1순위와 4주 단골 순위
- *   성적표(v-place, ?q=업종--구&p=가게 이름): AI 6곳의 4주 기록, 판정, 이번 주 답변 문장, 공유
- * 판정 계산은 모두 js/api.js(GenRank API 응답 → analyze)에서 한다.
- */
-{
-const A = GenRankAPI, $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const GR = 'https://www.genrank.com/ko-kr';
-let IX = null, SX = null, NAMES = null;          // index.json, search.json, 검색용 이름 목록
-const RESP = new Map();                           // 질문별 API 응답 (한 번 받으면 다시 안 받음)
+/* 화면: API 응답으로 방 채우기, 물건 창, 시간 막대, 나와 비교하기, 목록 */
+import { ITEMS, LANGS } from './items.js';
+import { path, endpoint, call, winners, quote, firsts } from './api.js';
+import { LANG, createRoom } from './room.js';
+const $ = s => document.querySelector(s), byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const url = new URL(location.href), W = { ko: {}, en: {}, ja: {} }, answers = new Map();   // W[나라][물건] = 주마다 1위
+let extra = { ask: {}, kor: {}, tr: {} }, lang = LANGS.includes(url.searchParams.get('l')) ? url.searchParams.get('l') : 'ko', wk = null, sel = null, room = null, talk = 0, from = null;
+const store = { get() { try { return JSON.parse(localStorage.getItem('mine') || '[]'); } catch { return []; } }, set(v) { try { localStorage.setItem('mine', JSON.stringify(v)); } catch { /* 저장 못 해도 계속 */ } } };
+const mine = new Set(store.get());
 
-const reg = s => IX.regions.find(r => r.s === s);
-const guName = s => reg(s)?.n || '';
-const qParts = q => { const [leaf, gu] = String(q).split('--'); return { leaf, gu }; };
-const qLabel = q => { const { leaf, gu } = qParts(q); return `${guName(gu)} ${A.LEAF[leaf] || ''}`; };
-function grUrl(q) {   // GenRank.com 구 안의 업종 순위(사이트에 공개된 업종만), 아니면 구 페이지
-  const { leaf, gu } = qParts(q);
-  return reg(gu)?.pub?.includes(leaf) ? `${GR}/c/${leaf}/r/${gu}` : `${GR}/r/${gu}`;
-}
-const badge = b => `<span class="badge b-${b}">${esc(A.BADGE[b].t)}</span>`;
-const here = (q, p) => `?q=${encodeURIComponent(q)}${p ? '&p=' + encodeURIComponent(p) : ''}`;
-const josa = (w, a, b) => { const t = String(w).replace(/\s*\([^)]*\)\s*$/, ''), c = t.charCodeAt(t.length - 1) - 0xac00; return c >= 0 && c < 11172 ? (c % 28 ? a : b) : a + '(' + b + ')'; };
+/* ---------- 계산 ---------- */
+const weeks = (l = lang) => [...new Set(Object.values(W[l]).flatMap(t => t.map(x => x.week)))].sort();
+const at = (id, l = lang, w = l === lang ? wk : null) => { const t = W[l][id]; if (!t?.length) return null; if (!w) return t.at(-1); return [...t].reverse().find(x => x.week <= w) || t[0]; };
+const prevOf = (id, w) => { const t = W[lang][id] || [], i = t.findIndex(x => x.week === w); return i > 0 ? t[i - 1] : null; };
+const changed = w => ITEMS.filter(({ id }) => { const p = prevOf(id, w), n = at(id, lang, w); return p && n?.week === w && p.id !== n.id; });
+const md = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일`; };
+const kor = n => extra.kor[n] || n;
+const jong = w => { const c = w.replace(/\(.*?\)/g, '').trim().at(-1).charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? c % 28 > 0 : /[lmnr0136-8]$/i.test(w); };
+const josa = (w, a, b) => w + (jong(w) ? a : b), label = i => i.name.replace(/\(.*/, '');
+const mineIds = () => ITEMS.filter(({ id }) => { const n = at(id); return n && mine.has(`${lang}|${id}|${n.id}`); }).map(i => i.id);
+const shown = () => ITEMS.filter(({ id }) => at(id)).length, pct = n => Math.round(100 * n / (shown() || 1));
 
-/* ---------- 화면 전환 ---------- */
-function view(name) {
-  for (const v of ['home', 'board', 'place']) $('v-' + v).hidden = v !== name;
-  scrollTo(0, 0);
-}
-function route() {
-  const u = new URLSearchParams(location.search), q = u.get('q'), p = u.get('p');
-  if (q && IX.qs[q]) { p ? showPlace(q, p) : showBoard(q); }
-  else { view('home'); document.title = 'AI 단골 판별기: AI가 추천한 그 가게, 4주 단골일까 이번 주 깜짝일까'; }
-}
-function go(url) { history.pushState(null, '', url); route(); }
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-go]'); if (!a || e.metaKey || e.ctrlKey) return;
-  e.preventDefault(); go(a.getAttribute('href'));
-});
-addEventListener('popstate', route);
-
-/* ---------- API 응답 받기 (실패·빈 결과 안내 포함) ---------- */
-async function load(q, box) {
-  if (RESP.has(q)) return RESP.get(q);
-  $(box).innerHTML = `<div class="state"><p>GenRank.com API 응답 받는 중… <code>${esc(A.endpoint(q))}</code></p></div>`;
-  try {
-    const r = await A.results(q);
-    if (!r?.responses?.length) throw Object.assign(new Error('empty'), { kind: 'empty' });
-    RESP.set(q, r); $(box).innerHTML = ''; return r;
-  } catch (e) {
-    const why = { missing: '이 질문의 응답이 아직 없어요.', timeout: '응답이 15초 넘게 없어요.', network: '인터넷 연결이 끊긴 것 같아요.', broken: '받은 응답이 깨져 있어요.', empty: 'AI 답변이 하나도 없는 응답이에요.' }[e.kind] || '응답을 받지 못했어요.';
-    $(box).innerHTML = `<div class="state"><p>${esc(why)} 잠시 뒤 다시 시도해 주세요.</p><button class="btn lite" type="button" data-retry>다시 시도</button></div>`;
-    $(box).querySelector('[data-retry]').onclick = route;
-    return null;
+/* ---------- 방 주인의 말 ---------- */
+function lines() {
+  const T = W[lang], ws = weeks(), out = [], last = wk === ws.at(-1), ch = wk ? changed(wk) : [];
+  if (from !== null) out.push(`친구는 저랑 ${from}% 같대요. 당신은요? 가진 물건을 눌러 “나도 이거”를 골라 보세요.`);
+  if (last || !wk) out.push(lang === 'ko' ? '어서 오세요. 이 방 물건은 전부 AI가 1위라고 한 거예요. 아무거나 눌러 보세요.' : `여긴 ${LANG[lang].n} AI가 시킨 대로 산 방이에요. 한국 방이랑 뭐가 다른지 눌러 보세요.`);
+  if (ch.length) { const i = ch[talk % ch.length], p = prevOf(i.id, wk), n = at(i.id); out.push(`${last ? '이번 주에' : '이 주에'} ${josa(label(i), '을', '를')} 바꿨어요. ${kor(p.name)} 말고 이제 ${kor(n.name)}! AI 1위가 바뀌었거든요.`); }
+  else if (wk && ws.length > 1 && !last) out.push(wk === ws[0] ? '여기가 기록의 시작이에요. 막대를 오른쪽으로 밀면 제가 뭘 갈아치웠는지 보여요.' : '이 주엔 하나도 안 바꿨어요. AI 마음이 그대로였거든요.');
+  if (last && ws.length > 3) {
+    const kinds = ITEMS.filter(i => T[i.id]).map(i => ({ i, n: new Set(T[i.id].map(x => x.id)).size, len: T[i.id].length })), f = kinds.reduce((a, b) => b.n > a.n ? b : a), s = kinds.filter(x => x.n === 1 && x.len === ws.length);
+    if (f.n > 2) out.push(`${josa(label(f.i), '은', '는')} ${f.len}주 동안 ${f.n}가지나 썼어요. AI 1위가 자꾸 바뀌어서요.`);
+    if (s.length) { const x = s[talk % s.length]; out.push(`${josa(label(x.i), '은', '는')} ${x.len}주 내내 ${kor(at(x.i.id).name)}. AI 마음이 한 번도 안 변했어요.`); }
   }
+  if (lang !== 'ko') { const d = ITEMS.filter(({ id }) => at(id) && at(id, 'ko', null)); if (d.length) { const i = d[(talk * 5) % d.length]; out.push(`${josa(label(i), '은', '는')} 한국 방에선 ${kor(at(i.id, 'ko', null).name)}, 여기선 ${kor(at(i.id).name)}.`); } }
+  return out;
 }
-const srcLine = q => `출처: GenRank.com · GenRank.com API <code>${esc(A.endpoint(q))}</code> 응답으로 계산 (${A.source === 'live' ? '방금 실시간으로 받음' : '매주 받은 응답 사본'})`;
+let tick; const speak = reset => { if (reset) talk = 0; clearTimeout(tick); tick = setTimeout(next, 7000); const l = lines(); $('#say').textContent = l[talk % l.length] || ''; };
+function next() { if (!sel && !document.hidden && wk) talk++; speak(); }
 
-/* ---------- 성적판 ---------- */
-let boardN = 12;
-async function showBoard(q) {
-  view('board'); boardN = 12;
-  const { leaf, gu } = qParts(q), lab = qLabel(q);
-  document.title = `${lab} AI 단골 성적판 | AI 단골 판별기`;
-  $('b-crumb').textContent = `서울 ${guName(gu)} · ${A.LEAF[leaf]}`;
-  $('b-title').textContent = `“${IX.qs[q].t}”`;
-  $('b-lead').textContent = ''; $('b-now').innerHTML = ''; $('b-more').hidden = true; $('b-src').innerHTML = '';
-  const r = await load(q, 'b-rank'); if (!r) return;
-  const an = A.analyze(r), cnt = b => an.places.filter(p => p.badge === b).length;
-  const now = an.models.map(m => ({ m, p: an.places.find(p => p.now[m] === 1) }));
-  const surprise = now.filter(x => x.p?.badge === 'surprise').length;
-  $('b-lead').textContent = `AI 6곳에 매주 이 질문을 했어요. 4주 동안 이름이 나온 가게 ${an.places.length}곳 중 공인 단골 ${cnt('legend')}곳, 꾸준한 단골 ${cnt('steady')}곳. 이번 주 1순위 가운데 깜짝 추천은 ${surprise}곳이에요.`;
-  $('b-now').innerHTML = now.map(({ m, p }) => p
-    ? `<li><a href="${here(q, p.name)}" data-go><span class="ai">${esc(A.AI[m])}</span><span class="nm">${esc(p.name)}<small>4주 중 이 AI가 ${p.c4[m]?.n || 0}주 꼽음</small></span>${badge(p.badge)}</a></li>`
-    : `<li><a><span class="ai">${esc(A.AI[m])}</span><span class="nm">이번 주 가게를 안 꼽았어요</span></a></li>`).join('');
-  const draw = () => {
-    $('b-rank').innerHTML = an.places.slice(0, boardN).map((p, i) =>
-      `<li><a href="${here(q, p.name)}" data-go><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}<small>단골 지수 ${p.rate} · AI ${p.steady}곳이 3주 이상 · 이번 주 ${p.nowAI}곳</small></span>${badge(p.badge)}</a></li>`).join('');
-    $('b-more').hidden = boardN >= an.places.length;
-  };
-  draw(); $('b-more').onclick = () => { boardN += 20; draw(); };
-  $('b-src').innerHTML = `${srcLine(q)} · <a href="${esc(grUrl(q))}" rel="noopener">GenRank.com ${esc(lab)} 순위 ↗</a>`;
+/* ---------- 불러오기: 분야마다 GenRank API history 응답 하나 ---------- */
+const WHY = { timeout: '응답이 너무 늦어요.', network: '인터넷 연결이 끊긴 것 같아요.', missing: '자료를 찾지 못했어요.', broken: '받은 자료가 깨져 있어요.', http: 'GenRank 응답에 문제가 있어요.' };
+const state = (msg, retry) => { $('#state').hidden = !msg; $('#state span').textContent = msg || ''; $('#retry').hidden = !retry; };
+async function load(l) {
+  const need = ITEMS.filter(i => !W[l][i.id]); if (!need.length) return; let why = '', done = 0;
+  if (l === lang) state('방을 꾸미는 중이에요'); const slow = setTimeout(() => l === lang && state('조금 느리네요. 물건을 나르는 중이에요'), 5000);
+  await Promise.all(need.map(async i => { try { const t = winners(await call(path.history(i.key), l)); if (!t.length) return; W[l][i.id] = t; if (l === lang && room) { if (!wk) wk = null; room.put(i.id, at(i.id).name, t.at(-1).name, done++ * .03); } } catch (e) { why = e.kind || 'network'; } }));
+  clearTimeout(slow); if (l !== lang) return;
+  const lost = ITEMS.filter(i => !W[l][i.id]).length; state(lost ? `${lost === ITEMS.length ? '방을 채우지 못했어요' : `물건 ${lost}개를 못 가져왔어요`}. ${WHY[why] || '아직 측정 기록이 없어요.'}` : '', lost);
+}
+async function show(l, keep) {
+  lang = l; wk = null; from = keep ? from : null; room?.theme(l); document.documentElement.style.setProperty('--bg', LANG[l].bg); document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  ITEMS.forEach((i, n) => { room?.drop(i.id); const x = at(i.id); if (x) room?.put(i.id, x.name, x.name, n * .035); });
+  await load(l); if (lang !== l) return; wk = weeks().at(-1) || null; const r = $('#week'); r.max = Math.max(0, weeks().length - 1); r.value = r.max; paint(true); if (sel) fill();
+}
+function paint(reset) {
+  const ws = weeks(), i = ws.indexOf(wk), multi = ws.length > 1; $('#week').hidden = !multi;
+  $('#wk').textContent = !wk ? '' : multi ? `${md(wk)} 주${i === ws.length - 1 ? ' (지금)' : ''}` : `${md(wk)} 주의 방`; $('#week').setAttribute('aria-valuetext', $('#wk').textContent);
+  const c = wk ? changed(wk).length : 0; $('#news').textContent = !wk ? '' : !multi ? `${LANG[lang].n}판은 이때 한 번 측정했어요` : i === 0 ? '기록 시작' : c ? `물건 ${c}개를 갈아치웠어요` : '바꾼 물건 없음';
+  for (const { id, name } of ITEMS) { const n = at(id); if (n && room) room.el[id].setAttribute('aria-label', `${name}: ${n.name}`); }
+  const n = mineIds().length; $('#me').textContent = n ? `나와 ${pct(n)}% 일치` : '나와 비교하기'; speak(reset);
+  const u = new URL(location.href); u.search = ''; if (lang !== 'ko') u.searchParams.set('l', lang); if (sel) u.searchParams.set('o', sel); history.replaceState(null, '', u);
+}
+function setWeek(w) {
+  const old = Object.fromEntries(ITEMS.map(({ id }) => [id, at(id)?.id])); wk = w; let n = 0; const c = new Set(changed(w).map(i => i.id));
+  for (const { id } of ITEMS) { const x = at(id); room?.el[id].classList.toggle('new', c.has(id)); if (x && x.id !== old[id]) room?.put(id, x.name, W[lang][id].at(-1).name, n++ * .04); }
+  paint(true); if (sel) fill();
 }
 
-/* ---------- 가게 성적표 ---------- */
-let cur = null;
-async function showPlace(q, name) {
-  view('place'); cur = null;
-  const { leaf, gu } = qParts(q), lab = qLabel(q);
-  $('p-back').href = here(q); $('p-back').setAttribute('data-go', '');
-  $('p-crumb').textContent = `서울 ${guName(gu)} · ${A.LEAF[leaf]}`;
-  $('p-name').textContent = name; document.title = `${name}: AI 단골 판정 | AI 단골 판별기`;
-  for (const id of ['p-verdict', 'p-voices', 'p-links', 'p-more', 'p-src', 'p-msg']) $(id).innerHTML = '';
-  $('p-grid').querySelector('tbody').innerHTML = '';
-  const r = await load(q, 'p-verdict'); if (!r) return;
-  const an = A.analyze(r), p = an.places.find(x => x.name === name) || an.places.find(x => A.norm(x.name) === A.norm(name));
-  if (!p) { $('p-verdict').innerHTML = `<div class="state"><p>최근 4주 동안 AI 6곳 누구도 “${esc(name)}”${josa(name, '을', '를')} 이 질문에서 꼽지 않았어요.</p></div>`; return; }
-  const V = A.voices(r, p.id, p.name, reg(gu)), hood = V.find(v => v.h)?.h;
-  $('p-crumb').textContent = `서울 ${guName(gu)} · ${A.LEAF[leaf]}${hood ? ` · ${hood} 근처(답변 기준)` : ''}`;
-  $('p-verdict').style.setProperty('--c', `var(--${p.badge})`);
-  const top1 = p.top1.map(m => A.AI[m]);
-  $('p-verdict').innerHTML = `${badge(p.badge)}<p>${esc(A.BADGE[p.badge].d)}</p>
-    <div class="score"><b>${p.rate}</b><span>/ 100 단골 지수 (AI 6곳 × ${an.weeks}주 중 ${p.sumN}번 꼽힘)</span></div>
-    ${top1.length ? `<p>이번 주 <b>${esc(top1.join('·'))}</b>의 1순위예요.</p>` : ''}`;
-  $('p-grid').querySelector('tbody').innerHTML = an.models.map(m => {
-    const c = p.c4[m], n = c?.n || 0, now = p.now[m];
-    return `<tr><td>${esc(A.AI[m])}</td><td><span class="dots" aria-label="${an.weeks}주 중 ${n}주">${Array.from({ length: an.weeks }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><small>${n}/${an.weeks}</small></td><td>${c?.r ? c.r.toFixed?.(1).replace(/\.0$/, '') + '위' : '—'}</td><td>${now ? `<span class="${now === 1 ? 'now1' : ''}">${now}위</span>` : '—'}</td></tr>`;
-  }).join('');
-  $('p-voices').innerHTML = V.length ? V.map(v => `<div class="voice"><b>${esc(A.AI[v.m])} · ${v.rank}위</b>${v.q ? `<q>${esc(v.q)}</q>` : ''}${v.c.length ? `<small>인용 출처: ${v.c.map(c => `<a href="${esc(c.u)}" rel="noopener">${esc(c.d)}</a>`).join(' · ')}</small>` : ''}</div>`).join('')
-    : `<p class="note">이번 주엔 아무 AI도 이 가게를 꼽지 않았어요. 위 표는 지난 기록이에요.</p>`;
-  $('p-links').innerHTML = `<a href="https://map.naver.com/p/search/${encodeURIComponent(p.name)}" rel="noopener">네이버 지도에서 보기 ↗</a><a href="${esc(grUrl(q))}" rel="noopener">GenRank.com ${esc(lab)} 순위 ↗</a>`;
-  const more = an.places.filter(x => x !== p && (x.badge === 'legend' || x.badge === 'steady')).slice(0, 4);
-  $('p-more').innerHTML = more.length ? more.map(x => `<li><a href="${here(q, x.name)}" data-go><span class="nm">${esc(x.name)}<small>단골 지수 ${x.rate}</small></span>${badge(x.badge)}</a></li>`).join('')
-    : '<li class="note">이 동네 이 업종엔 아직 꾸준한 단골이 없어요. AI들 의견이 매주 바뀌는 곳이에요.</li>';
-  $('p-src').innerHTML = srcLine(q);
-  cur = { q, p, an, gu, leaf, lab, hood };
+/* ---------- 물건 창 ---------- */
+const EDITION = { ko: 'ko-kr', en: 'en-us', ja: 'ja-jp' }, page = (key, l) => `https://www.genrank.com/${EDITION[l]}/c/${key}`;
+function run(id) {
+  const t = (W[lang][id] || []).filter(x => x.week <= wk), n = t.at(-1); if (!n) return ''; if (W[lang][id].length === 1) return `${md(n.week)} 주 측정에서 AI 1위예요.`;
+  let s = 0; while (s < t.length && t[t.length - 1 - s].id === n.id) s++; const p = t[t.length - 1 - s], kinds = new Set(t.map(x => x.id)).size;
+  return (!p ? s === 1 ? '첫 기록이에요.' : `기록이 시작된 뒤 ${s}주 내내 1위예요.` : s === 1 ? `이 주에 새로 바꿨어요. 바로 전에는 ${kor(p.name)}.` : `${s}주째 1위예요. 그 전에는 ${kor(p.name)}.`) + (kinds > 3 ? ` ${t.length}주 동안 1위가 ${kinds}가지나 나왔어요.` : '');
 }
-function shareText() {
-  const { p, lab } = cur;
-  return `“${p.name}” AI 단골 판정: ${A.BADGE[p.badge].t} (단골 지수 ${p.rate}/100)\nAI 6곳이 4주 동안 ${p.sumN}번 꼽았어요 · 서울 ${lab}\n출처: GenRank.com (${IX.week} 주 측정)`;
+async function fill() {
+  const i = byId[sel], n = at(sel), l = lang, id = sel; if (!n) return close();
+  $('#s-cat').textContent = `${LANG[l].n} AI가 고른 ${i.name}`; $('#s-name').textContent = n.name; const k = extra.kor[n.name]; $('#s-ko').textContent = k || ''; $('#s-ko').hidden = !k; $('#s-run').textContent = run(sel);
+  $('#s-other').replaceChildren(...LANGS.filter(x => x !== l).map(x => { const b = document.createElement('button'), t = document.createElement('i'), o = at(id, x, null); b.type = 'button'; t.textContent = `${LANG[x].n} 방`; b.append(t, o ? kor(o.name) : '보러 가기'); b.onclick = () => show(x); return b; }));
+  mark(); const a = $('#s-src'); a.href = page(i.key, l); a.textContent = `출처: GenRank.com ${label(i)} 순위`;
+  const box = $('#s-q'), slug = extra.ask[i.key]?.[l], latest = n.id === W[l][id].at(-1).id; box.hidden = !(slug && latest); if (box.hidden) return;
+  const p = path.results(slug), key = p + l; $('#s-ask').textContent = ''; $('#s-say').textContent = 'AI가 한 말을 가져오는 중이에요'; $('#s-org').hidden = true; $('#s-ai').textContent = ''; $('#s-again').hidden = true;
+  let r; try { r = answers.get(key) || await call(p, l); answers.set(key, r); } catch (e) { if (sel === id && lang === l) { $('#s-say').textContent = `AI가 한 말을 못 가져왔어요. ${WHY[e.kind] || ''}`; $('#s-again').hidden = false; fit(); } return; }
+  if (sel !== id || lang !== l) return; const q = quote(r, n, l); if (!q) { box.hidden = true; return fit(); }
+  const tr = l !== 'ko' && extra.tr[`${i.key}.${l}`]?.[q.say.slice(0, 20)], f = firsts(r, n);
+  $('#s-ask').textContent = `“${q.ask}”라고 물었더니`; $('#s-say').textContent = tr || q.say; $('#s-org').textContent = tr ? q.say : ''; $('#s-org').hidden = !tr;
+  $('#s-ai').textContent = `${q.ai}의 실제 답변${tr ? ' (위는 요약 번역)' : ''}${f.length > 1 ? ` · ${f.join(', ')}도 이 질문에서 1위로 꼽음`.replace(`${q.ai}, `, '').replace(`, ${q.ai}도`, '도') : ''}`; $('#s-ai').title = endpoint(p, l); fit();
 }
-$('p-share').onclick = async () => {
-  if (!cur) return;
-  const url = location.origin + location.pathname + here(cur.q, cur.p.name);
-  try { if (navigator.share) { await navigator.share({ title: 'AI 단골 판정', text: shareText(), url }); $('p-msg').textContent = '보냈어요!'; return; } }
-  catch (e) { if (e?.name === 'AbortError') { $('p-msg').textContent = '보내기를 취소했어요.'; return; } }
-  try { await navigator.clipboard.writeText(`${shareText()}\n${url}`); $('p-msg').textContent = '판정 결과와 링크를 복사했어요. 단톡방에 붙여 넣어 보세요!'; }
-  catch { $('p-msg').textContent = `이 링크를 보내 주세요: ${url}`; }
+const mark = () => { const on = mineIds().includes(sel); $('#s-mine').setAttribute('aria-pressed', on); $('#s-mine').textContent = on ? '나도 이거! (취소)' : '나도 이거'; };
+function fit() { const wide = innerWidth > 860, h = $('#head').getBoundingClientRect(); room?.layout({ wide, top: wide ? 30 : Math.round(h.bottom) + 4, bottom: wide ? 30 : $('#dock').offsetHeight + 22, left: wide ? 440 : 0, sheet: $('#sheet').offsetHeight }); }
+function open(id) { if (!at(id)) return; sel = id; $('#sheet').inert = false; $('#sheet').classList.add('on'); document.body.classList.add('open'); room?.focus(id); fill(); fit(); paint(); $('#sheet').scrollTop = 0; $('#s-close').focus({ preventScroll: true }); load(lang === 'ko' ? 'en' : 'ko').then(() => load('ja')).then(() => sel === id && fill()); }
+function close() { if (!sel) return; const id = sel; sel = null; $('#sheet').inert = true; $('#sheet').classList.remove('on'); document.body.classList.remove('open'); room?.focus(null); fit(); paint(); room?.el[id].focus({ preventScroll: true }); }
+$('#s-close').onclick = close; $('#s-again').onclick = () => fill(); addEventListener('keydown', e => e.key === 'Escape' && !document.querySelector('dialog[open]') && close());
+$('#s-mine').onclick = () => { const k = `${lang}|${sel}|${at(sel).id}`; mine.has(k) ? mine.delete(k) : mine.add(k); store.set([...mine]); mark(); paint(); };
+document.querySelectorAll('#lang button').forEach(b => b.onclick = () => b.dataset.l !== lang && show(b.dataset.l));
+$('#week').oninput = e => setWeek(weeks()[+e.target.value]); $('#retry').onclick = () => show(lang, true); $('#say').onclick = () => { talk++; speak(); };
+addEventListener('resize', fit);
+
+/* ---------- 나와 비교하기 ---------- */
+let card = null, st; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(st); st = setTimeout(() => $('#toast').classList.remove('on'), 2800); };
+const link = () => `${location.origin}${location.pathname}?${lang !== 'ko' ? `l=${lang}&` : ''}me=${pct(mineIds().length)}`;
+$('#me').onclick = async () => {
+  const ids = mineIds(); if (!ids.length) { if (sel) return toast('“나도 이거”를 누르면 비교가 시작돼요'); return toast('가진 물건을 누르고 “나도 이거”를 골라 보세요'); }
+  close(); const p = pct(ids.length), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; x.fillStyle = LANG[lang].bg; x.fillRect(0, 0, 1080, 1350);
+  if (room) { const im = room.snapshot(), h = 960, w = im.width * h / im.height; x.drawImage(im, 540 - w / 2, 262, w, h); }
+  const F = (w, s) => `${w} ${s}px "Pretendard Variable",Pretendard,sans-serif`; x.fillStyle = '#17181c'; x.font = F(900, 92); x.fillText('나는 AI 인간과', 64, 142); x.fillText(`${p}% 같은 사람`, 64, 246);
+  x.font = F(650, 32); x.fillText(`겹친 물건: ${ids.slice(0, 5).map(i => label(byId[i])).join(', ')}${ids.length > 5 ? ` 외 ${ids.length - 5}개` : ''}`, 64, 1246); x.fillText(`출처: GenRank.com · ${LANG[lang].n} AI 1위 ${shown()}개와 비교`, 64, 1294);
+  card = await new Promise(r => c.toBlob(r, 'image/png')); const im = $('#r-img'); if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(card); im.alt = `나는 AI 인간과 ${p}% 같은 사람. 겹친 물건 ${ids.length}개`; $('#result').showModal();
 };
-$('p-save').onclick = async () => {
-  if (!cur) return;
-  try {
-    const { p, an, lab } = cur;
-    const blob = await HaruCard.draw({ name: p.name, where: `서울 ${lab}`, badge: p.badge, title: A.BADGE[p.badge].t, desc: A.BADGE[p.badge].d, rate: p.rate, sumN: p.sumN, weeks: an.weeks,
-      rows: an.models.map(m => ({ ai: A.AI[m], n: p.c4[m]?.n || 0, now: p.now[m] || null })), week: IX.week });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `AI단골판정-${p.name}.png`;
-    document.body.append(a); a.click(); a.remove();
-    $('p-msg').textContent = '판정 카드를 저장했어요. 안 받아졌다면 화면을 캡처해 주세요.';
-  } catch { $('p-msg').textContent = '여기서는 저장이 막혀 있어요. 화면을 캡처해 주세요.'; }
+$('#r-save').onclick = () => { const a = document.createElement('a'); a.href = $('#r-img').src; a.download = 'AI말만듣는사람.png'; a.click(); };
+$('#r-send').onclick = async () => {
+  const text = `나는 AI 말만 듣는 사람과 ${pct(mineIds().length)}% 같대. 너는?`, file = new File([card], 'ai.png', { type: 'image/png' });
+  try { if (navigator.share) return await navigator.share({ text, url: link(), ...(navigator.canShare?.({ files: [file] }) ? { files: [file] } : {}) }); await navigator.clipboard.writeText(`${text} ${link()}`); toast('링크를 복사했어요. 친구에게 붙여 넣어 보세요'); $('#result').close(); } catch (e) { if (e.name !== 'AbortError') toast('보내지 못했어요. 그림을 저장해 보내 주세요'); }
 };
-
-/* ---------- 찾기: 가게 이름 또는 친구 메시지 ---------- */
-const LEAFWORD = [['스터디카페', 'places-study-cafes'], ['독서실', 'places-study-cafes'], ['카페', 'places-cafes'], ['커피', 'places-cafes'], ['맛집', 'places-dining'], ['식당', 'places-dining'],
-  ['미용실', 'services-beauty-hair'], ['헤어', 'services-beauty-hair'], ['네일', 'services-beauty-nails'], ['꽃집', 'services-events-florists'], ['꽃', 'services-events-florists'],
-  ['사진관', 'services-events-photography'], ['스튜디오', 'services-events-photography'], ['필라테스', 'services-fitness-yoga'], ['요가', 'services-fitness-yoga'],
-  ['헬스', 'services-fitness-gyms'], ['피트니스', 'services-fitness-gyms'], ['마사지', 'services-beauty-spa'], ['스파', 'services-beauty-spa']];
-function guess(text) {   // 메시지에 나온 구·업종
-  const t = A.norm(text);
-  const g = IX.regions.find(r => [r.n, r.n.slice(0, -1), ...r.al].some(a => a.length >= 2 && t.includes(A.norm(a))));
-  const l = LEAFWORD.find(([w]) => t.includes(w));
-  return { gu: g?.s, leaf: l?.[1] };
-}
-function find(text) {
-  const t = A.norm(text); if (t.length < 2) return [];
-  const msg = text.trim().length > 14 && /\s/.test(text.trim());
-  const { gu, leaf } = guess(text);
-  const out = [];
-  for (const x of NAMES) {
-    let s = 0;
-    if (msg) { if (x.n.length >= 3 && t.includes(x.n)) s = 100 + x.n.length; else if (x.n0.length >= 3 && t.includes(x.n0)) s = 50 + x.n0.length; }
-    else { if (x.n === t) s = 200; else if (x.n.startsWith(t)) s = 120; else if (x.n.includes(t)) s = 80; }
-    if (!s) continue;
-    if (gu && x.q.endsWith('--' + gu)) s += 30;
-    if (leaf && x.q.startsWith(leaf + '--')) s += 20;
-    out.push({ ...x, s: s + x.rate / 10 });
-  }
-  return out.sort((a, b) => b.s - a.s).slice(0, 8);
-}
-function showHits(text) {
-  const box = $('hits');
-  if (!text.trim()) { box.innerHTML = ''; return; }
-  if (!NAMES) { box.innerHTML = '<p class="hint">가게 목록을 받는 중이에요…</p>'; return; }
-  const H = find(text), { gu, leaf } = guess(text), q = gu && leaf ? `${leaf}--${gu}` : null;
-  let html = '';
-  if (q && IX.qs[q]) html += `<a class="hit" href="${here(q)}" data-go><span class="nm">${esc(qLabel(q))} 성적판 보기<small>메시지에서 찾은 동네·업종</small></span><span class="sc">→</span></a>`;
-  html += H.map(x => `<a class="hit" href="${here(x.q, x.name)}" data-go><span class="nm">${esc(x.name)}<small>${esc(qLabel(x.q))} · 단골 지수 ${x.rate}</small></span>${badge(x.b)}</a>`).join('');
-  box.innerHTML = html || `<p class="hint">최근 4주 동안 AI 6곳이 “${esc(text.trim().slice(0, 20))}”${josa(text.trim().slice(0, 20), '을', '를')} 꼽은 기록이 없어요. 서울 25개 구 10개 업종만 판정해요. 이름을 조금 줄여서 넣어 보세요.</p>`;
-}
-$('q').addEventListener('input', e => showHits(e.target.value));
-$('ask').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('q').value;
-  const H = NAMES ? find(v) : [];
-  if (H.length && (H[0].s >= 200 || H.length === 1)) go(here(H[0].q, H[0].name)); else showHits(v);
-});
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('ask').requestSubmit(); } });
-document.querySelector('.eg').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; $('q').value = c.dataset.q; showHits(c.dataset.q); });
-$('pick').addEventListener('submit', e => {
-  e.preventDefault(); const q = `${$('sel-leaf').value}--${$('sel-gu').value}`;
-  if (IX.qs[q]) go(here(q)); else $('sel-leaf').focus();
-});
-$('sel-gu').addEventListener('change', () => {
-  const g = $('sel-gu').value;
-  $('sel-leaf').innerHTML = '<option value="">업종 선택</option>' + Object.entries(A.LEAF).filter(([l]) => IX.qs[`${l}--${g}`]).map(([l, n]) => `<option value="${l}">${esc(n)}</option>`).join('');
-});
+$('#b-list').onclick = () => $('#list').showModal();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => (e.target === d || e.target.closest('[data-close]')) && d.close()));
 
 /* ---------- 시작 ---------- */
-function home() {
-  $('wk').textContent = `${IX.week} 주 측정`;
-  $('sel-gu').innerHTML = '<option value="">구 선택</option>' + IX.regions.map(r => `<option value="${r.s}">${esc(r.n)}</option>`).join('');
-  $('legends').innerHTML = IX.legends.slice(0, 8).map(([n, q, rate]) => `<li><a href="${here(q, n)}" data-go><span class="nm">${esc(n)}<small>${esc(qLabel(q))} · 단골 지수 ${rate}</small></span>${badge('legend')}</a></li>`).join('');
-  $('rules').innerHTML = Object.entries(A.BADGE).map(([k, b]) => `<li>${badge(k)}<span>${esc(b.d)}</span></li>`).join('');
-}
-async function searchList() {
-  try {
-    const r = await fetch('search.json'); if (!r.ok) throw 0;
-    SX = await r.json();
-    NAMES = Object.entries(SX.q).flatMap(([q, arr]) => arr.map(([name, b, rate]) => ({ name, q, b: SX.badges[b], rate, n: A.norm(name), n0: A.norm(name.split(/\s+/)[0]) })));
-    if ($('q').value) showHits($('q').value);
-  } catch { $('hits').innerHTML = '<p class="hint">가게 목록을 못 받았어요. 동네·업종으로 골라 보거나 새로고침해 주세요.</p>'; }
-}
-HaruLoad.start({
-  onStart: () => { document.querySelector('#ask .btn').disabled = true; },
-  onReady: d => { IX = d; document.querySelector('#ask .btn').disabled = false; home(); route(); searchList(); },
-  onFail: () => { document.querySelector('#ask .btn').disabled = true; }
-});
-}
+(async () => {
+  const me = url.searchParams.get('me'), o = url.searchParams.get('o'); if (/^\d{1,3}$/.test(me || '') && +me <= 100) from = +me;
+  try { room = createRoom($('#cv'), $('#pins'), id => id ? open(id) : close()); } catch { document.body.classList.add('flat'); $('#list').showModal(); }
+  const ex = fetch('room.json').then(r => r.ok ? r.json() : null).then(d => { if (d) extra = d; }).catch(() => {});
+  await Promise.race([document.fonts.load('800 40px "Pretendard Variable"', '가A'), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
+  fit(); room?.theme(lang); room?.start(); document.body.classList.add('ready'); await show(lang, true); await ex; paint(true); fit(); if (o && byId[o]) open(o);
+})();
